@@ -3,17 +3,28 @@
 from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.typing import ConfigType
 
 from .api import SystemInfo, TitanOSClient, TitanOSError
-from .const import CONF_AUTH_KEY, CONF_DEVICE_ID
+from .const import CONF_AUTH_KEY, CONF_DEVICE_ID, DOMAIN
 from .coordinator import TitanOSConfigEntry, TitanOSCoordinator
+from .services import async_setup_services
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 PLATFORMS: list[Platform] = [
     Platform.LIGHT,
     Platform.MEDIA_PLAYER,
     Platform.REMOTE,
 ]
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register diagnostic actions."""
+    async_setup_services(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: TitanOSConfigEntry) -> bool:

@@ -105,6 +105,31 @@
     },
     "unknown_effect": {
       "message": "Der Fernseher hat keinen Ambilight-Stil {effect}."
+    },
+    "tv_not_in_standby": {
+      "message": "Der Fernseher meldet keinen Standby-Modus. Schalten Sie ihn aus und versuchen Sie es erneut."
+    }
+  },
+  "services": {
+    "inspect_ambilight": {
+      "name": "Ambilight untersuchen",
+      "description": "Liest Ambilight-Status, verfügbare Modi und LED-Zustand, ohne den Fernseher zu ändern. Auch zur Standby-Diagnose.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Fernseher",
+          "description": "Der gekoppelte Philips Titan OS Fernseher."
+        }
+      }
+    },
+    "test_standby_color": {
+      "name": "Ambilight-Farbe im Standby testen",
+      "description": "Testet eine schwach leuchtende blaue Farbe im Standby ohne Einschaltbefehl. Experimentell.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Fernseher",
+          "description": "Der gekoppelte Philips Titan OS Fernseher."
+        }
+      }
     }
   }
 }

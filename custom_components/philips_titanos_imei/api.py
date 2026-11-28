@@ -281,6 +281,14 @@ class TitanOSClient:
         """Send a remote control key."""
         await self._request("POST", "/input/key", {"key": key})
 
+    async def get_ambilight_power(self) -> dict[str, Any] | None:
+        """Read the Ambilight power endpoint without changing it."""
+        return await self._request("GET", "/ambilight/power")
+
+    async def get_ambilight_mode(self) -> dict[str, Any] | None:
+        """Read the Ambilight mode endpoint without changing it."""
+        return await self._request("GET", "/ambilight/mode")
+
     async def get_ambilight_styles(self) -> list[dict[str, Any]]:
         """Return the supported styles with their algorithms."""
         data = await self._request("GET", "/ambilight/supportedstyles")

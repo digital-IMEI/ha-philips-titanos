@@ -105,6 +105,31 @@
     },
     "unknown_effect": {
       "message": "The TV has no Ambilight style {effect}."
+    },
+    "tv_not_in_standby": {
+      "message": "The TV does not report standby. Switch it off and try again."
+    }
+  },
+  "services": {
+    "inspect_ambilight": {
+      "name": "Inspect Ambilight",
+      "description": "Read Ambilight API status, supported modes and LED state without changing the TV. Also works as a standby diagnostic.",
+      "fields": {
+        "config_entry_id": {
+          "name": "TV",
+          "description": "The paired Philips Titan OS TV to inspect."
+        }
+      }
+    },
+    "test_standby_color": {
+      "name": "Test standby Ambilight color",
+      "description": "Try a low-brightness blue color while the TV is in standby, without a TV power-on command. Experimental.",
+      "fields": {
+        "config_entry_id": {
+          "name": "TV",
+          "description": "The paired Philips Titan OS TV to test."
+        }
+      }
     }
   }
 }

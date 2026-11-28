@@ -2,6 +2,13 @@
 
 All notable changes to the IMEI fork are documented here.
 
+## [0.1.4] - 2026-11-28
+
+- Add an on-demand, read-only Ambilight API probe, including power, mode, current configuration, supported styles, LED summary and relevant menu metadata.
+- Add a guarded, one-shot experimental color test for standby, without a Wake-on-LAN or TV power command.
+- Keep the existing confirmed Ambilight on/off behavior and standby availability unchanged.
+- Add service translations and tests.
+
 ## [0.1.3] - 2026-11-28
 
 ### Confirmed

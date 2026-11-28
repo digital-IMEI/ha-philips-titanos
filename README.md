@@ -8,13 +8,13 @@ This maintained fork of [ksooo/ha-philips-titanos](https://github.com/ksooo/ha-p
 
 | | |
 | --- | --- |
-| Current version | **0.1.3** |
+| Current version | **0.1.4** |
 | Home Assistant | 2026.11 or newer |
 | Integration domain | `philips_titanos_imei` |
 | Connection | Local JointSpace API v6 |
 | Changelog | [Release history](CHANGELOG.md) |
 
-**Ambilight in standby (Lounge Light) is not supported yet.** The confirmed fix applies while the TV is on.
+**Ambilight in standby (Lounge Light) is not supported by the normal light entity yet.** Version 0.1.4 adds manual diagnostic actions to investigate standby control without changing normal operation.
 
 Controls Philips TVs running Titan OS over their local JointSpace API, version
 6. It is written for these TVs rather than adapted from the Android TV models
@@ -187,6 +187,15 @@ Woken through Wake-on-LAN, which is how Home Assistant switches it on, the TV
 leaves Ambilight off whatever its menu says. When Home Assistant switched the
 TV on and Ambilight is off while the menu is set to a style, the integration
 applies that style.
+
+## Experimental standby diagnostics
+
+The normal Ambilight entity remains unavailable with the TV in standby. The following actions are deliberately manual and never poll the TV in standby:
+
+1. In **Developer tools → Actions**, choose **Philips Titan OS TV (IMEI): Inspect Ambilight** and select the paired TV. Run it with the TV and Lounge Light off, then again with Lounge Light enabled using the physical remote. Compare the response (power, mode, style, LED summary and Ambilight menu information). No command is sent that changes the TV.
+2. With the screen still off and Lounge Light on, optionally run **Test standby Ambilight color**. This sends a single low-brightness blue color via the authenticated Ambilight API, without Wake-on-LAN, a remote power command or a menu write. The action refuses to run when the TV's Cast receiver reports it is on. Firmware behavior is experimental; visually verify that the display remains off, and turn Lounge Light off with the remote afterwards.
+
+These diagnostics do not yet establish that a particular TV supports network control of Lounge Light. No automatic TV simulation is enabled.
 
 ## Development
 

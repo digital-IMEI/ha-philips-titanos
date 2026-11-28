@@ -5,5 +5,13 @@
         "default": "mdi:television-ambient-light"
       }
     }
+  },
+  "services": {
+    "inspect_ambilight": {
+      "service": "mdi:magnify"
+    },
+    "test_standby_color": {
+      "service": "mdi:television-ambient-light"
+    }
   }
 }
