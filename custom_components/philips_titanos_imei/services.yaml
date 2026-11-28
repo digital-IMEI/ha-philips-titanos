@@ -22,3 +22,28 @@ test_standby_color:
           max: 255
           step: 1
           mode: slider
+
+test_standby_alternative:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: philips_titanos_imei
+    method:
+      required: false
+      default: cache
+      selector:
+        select:
+          options:
+            - cache
+            - lounge
+    brightness:
+      required: false
+      default: 255
+      selector:
+        number:
+          min: 0
+          max: 255
+          step: 1
+          mode: slider

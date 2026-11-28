@@ -1,5 +1,6 @@
 """Manual Ambilight diagnostics; never run background polling in standby."""
 
+from asyncio import sleep
 from collections.abc import Awaitable, Callable
 from typing import Any
 
@@ -13,7 +14,7 @@ from homeassistant.core import (
     SupportsResponse,
     callback,
 )
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv, service
 
 from .api import ApiError, TitanOSClient, TitanOSError
@@ -22,6 +23,8 @@ from .coordinator import TitanOSConfigEntry
 
 INSPECT_AMBILIGHT = "inspect_ambilight"
 TEST_STANDBY_COLOR = "test_standby_color"
+TEST_STANDBY_ALTERNATIVE = "test_standby_alternative"
+TEST_DURATION = 20
 _ENTRY_SCHEMA = probatio.Schema(
     {probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string}
 )
@@ -29,6 +32,15 @@ _COLOR_TEST_SCHEMA = probatio.Schema(
     {
         probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
         probatio.Optional("brightness", default=64): cv.byte,
+    }
+)
+
+
+_ALTERNATIVE_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
+        probatio.Optional("method", default="cache"): probatio.In(("cache", "lounge")),
+        probatio.Optional("brightness", default=255): cv.byte,
     }
 )
 
@@ -124,6 +136,7 @@ async def async_inspect_ambilight(client: TitanOSClient) -> ServiceResponse:
         "power": await _read(client.get_ambilight_power()),
         "mode": await _read(client.get_ambilight_mode()),
         "configuration": await _read(client.get_ambilight_configuration()),
+        "lounge": await _read(client.get_ambilight_lounge()),
         "supported_styles": await _read(client.get_ambilight_styles()),
         "leds": await _read(client.get_ambilight_processed(), _led_summary),
         "menu": await _read(client.get_menu_structure(), _menu_summary),
@@ -137,9 +150,84 @@ async def async_inspect_ambilight(client: TitanOSClient) -> ServiceResponse:
     return report
 
 
+def _snapshot_error(method: str) -> ServiceValidationError:
+    return ServiceValidationError(
+        translation_domain=DOMAIN,
+        translation_key="standby_snapshot_unavailable",
+        translation_placeholders={"method": method},
+    )
+
+
+async def async_test_standby_alternative(
+    client: TitanOSClient, method: str, brightness: int
+) -> ServiceResponse:
+    """Try one supported color path and restore its previous settings."""
+    if await client.is_on():
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="tv_not_in_standby"
+        )
+
+    if method == "lounge":
+        before = await client.get_ambilight_lounge()
+        original = before.get("color") if isinstance(before, dict) else None
+        if not isinstance(original, dict) or any(
+            not isinstance(original.get(key), int)
+            for key in ("hue", "saturation", "brightness")
+        ):
+            raise _snapshot_error(method)
+        original_color = {
+            key: original[key] for key in ("hue", "saturation", "brightness")
+        }
+        try:
+            await client.set_ambilight_lounge_color(
+                {"hue": 170, "saturation": 255, "brightness": brightness}
+            )
+            await sleep(TEST_DURATION)
+            during = await _read(client.get_ambilight_lounge())
+            leds = await _read(client.get_ambilight_processed(), _led_summary)
+        finally:
+            await client.set_ambilight_lounge_color(original_color)
+        return {
+            "method": method,
+            "before": before,
+            "during": during,
+            "leds": leds,
+            "restore_command_completed": True,
+        }
+
+    # Read the cache only for this manual test. Do not poll it in standby.
+    before_mode = await client.get_ambilight_mode()
+    previous_mode = before_mode.get("current") if isinstance(before_mode, dict) else None
+    if previous_mode not in ("internal", "manual", "expert"):
+        raise _snapshot_error(method)
+    before_cache = await client.get_ambilight_cached()
+    if not isinstance(before_cache, dict) or not before_cache:
+        raise _snapshot_error(method)
+    try:
+        await client.set_ambilight_cached({"r": 0, "g": 0, "b": brightness})
+        await client.set_ambilight_mode("manual")
+        await sleep(TEST_DURATION)
+        mode = await _read(client.get_ambilight_mode())
+        leds = await _read(client.get_ambilight_processed(), _led_summary)
+    finally:
+        # Restore the original mode and cache even if the test was cancelled.
+        try:
+            await client.set_ambilight_cached(before_cache)
+        finally:
+            await client.set_ambilight_mode(previous_mode)
+    return {
+        "method": method,
+        "before_mode": before_mode,
+        "during_mode": mode,
+        "leds": leds,
+        "restore_commands_completed": True,
+    }
+
+
 @callback
 def async_setup_services(hass: HomeAssistant) -> None:
-    """Register the read-only probe and an explicit one-shot color test."""
+    """Register manually triggered diagnostic actions."""
+    active_tests: set[str] = set()
 
     async def inspect_ambilight(call: ServiceCall) -> ServiceResponse:
         entry: TitanOSConfigEntry = service.async_get_config_entry(
@@ -151,6 +239,10 @@ def async_setup_services(hass: HomeAssistant) -> None:
         entry: TitanOSConfigEntry = service.async_get_config_entry(
             hass, DOMAIN, call.data[ATTR_CONFIG_ENTRY_ID]
         )
+        if entry.entry_id in active_tests:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="standby_test_running"
+            )
         coordinator = entry.runtime_data
         if await coordinator.client.is_on():
             raise ServiceValidationError(
@@ -161,6 +253,31 @@ def async_setup_services(hass: HomeAssistant) -> None:
         await coordinator.async_command(
             coordinator.client.set_ambilight_color(170, 255, call.data["brightness"])
         )
+
+    async def test_standby_alternative(call: ServiceCall) -> ServiceResponse | None:
+        entry: TitanOSConfigEntry = service.async_get_config_entry(
+            hass, DOMAIN, call.data[ATTR_CONFIG_ENTRY_ID]
+        )
+        if entry.entry_id in active_tests:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="standby_test_running"
+            )
+        active_tests.add(entry.entry_id)
+        try:
+            response = await async_test_standby_alternative(
+                entry.runtime_data.client,
+                call.data["method"],
+                call.data["brightness"],
+            )
+        except (TitanOSError, OSError) as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="command_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
+        finally:
+            active_tests.discard(entry.entry_id)
+        return response if call.return_response else None
 
     hass.services.async_register(
         DOMAIN,
@@ -174,4 +291,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
         TEST_STANDBY_COLOR,
         test_standby_color,
         schema=_COLOR_TEST_SCHEMA,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        TEST_STANDBY_ALTERNATIVE,
+        test_standby_alternative,
+        schema=_ALTERNATIVE_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
     )

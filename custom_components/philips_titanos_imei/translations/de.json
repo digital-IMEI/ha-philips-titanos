@@ -108,6 +108,12 @@
     },
     "tv_not_in_standby": {
       "message": "Der Fernseher meldet keinen Standby-Modus. Schalten Sie ihn aus und versuchen Sie es erneut."
+    },
+    "standby_snapshot_unavailable": {
+      "message": "Der Fernseher hat keine wiederherstellbare {method}-Konfiguration geliefert. Es wurden keine Teständerungen vorgenommen."
+    },
+    "standby_test_running": {
+      "message": "Ein Ambilight-Standby-Test läuft bereits."
     }
   },
   "services": {
@@ -132,6 +138,24 @@
         "brightness": {
           "name": "Helligkeit",
           "description": "Ambilight-Helligkeit von 0 bis 255 (Maximum). Standard: 64."
+        }
+      }
+    },
+    "test_standby_alternative": {
+      "name": "Alternative Ambilight-Methode im Standby testen",
+      "description": "Testet für 20 Sekunden den manuellen Farbspeicher oder die separate Lounge-Light-Farbe und stellt die vorherigen Einstellungen wieder her. Kein Einschaltbefehl.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Fernseher",
+          "description": "Der gekoppelte Philips Titan OS Fernseher."
+        },
+        "method": {
+          "name": "Methode",
+          "description": "cache: manueller RGB-Farbspeicher; lounge: separate Lounge-Light-Farbe. Lounge Light muss möglicherweise zuerst mit der Fernbedienung aktiviert werden."
+        },
+        "brightness": {
+          "name": "Helligkeit",
+          "description": "Helligkeit von 0 bis 255. Standard ist die maximale Helligkeit."
         }
       }
     }

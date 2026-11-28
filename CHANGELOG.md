@@ -2,6 +2,13 @@
 
 All notable changes to the IMEI fork are documented here.
 
+## [0.1.6] - 2026-11-28
+
+- Inspect the dedicated Lounge Light settings endpoint, if the TV supports it.
+- Add two explicit, experimental standby alternatives: the manual RGB cache and separate Lounge Light color settings.
+- Each alternative test lasts 20 seconds and attempts to restore the previous settings. No TV power command is sent.
+- Keep the normal TV and Ambilight entity behavior unchanged.
+
 ## [0.1.5] - 2026-11-28
 
 - Allow the manual standby color test to use any brightness from 0 to 255; maximum brightness is 255.

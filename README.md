@@ -8,7 +8,7 @@ This maintained fork of [ksooo/ha-philips-titanos](https://github.com/ksooo/ha-p
 
 | | |
 | --- | --- |
-| Current version | **0.1.5** |
+| Current version | **0.1.6** |
 | Home Assistant | 2026.11 or newer |
 | Integration domain | `philips_titanos_imei` |
 | Connection | Local JointSpace API v6 |
@@ -194,6 +194,10 @@ The normal Ambilight entity remains unavailable with the TV in standby. The foll
 
 1. In **Developer tools → Actions**, choose **Philips Titan OS TV (IMEI): Inspect Ambilight** and select the paired TV. Run it with the TV and Lounge Light off, then again with Lounge Light enabled using the physical remote. Compare the response (power, mode, style, LED summary and Ambilight menu information). No command is sent that changes the TV.
 2. With the screen still off and Lounge Light on, optionally run **Test standby Ambilight color**. This sends a single blue color at the selected brightness (0–255, default 64) via the authenticated Ambilight API, without Wake-on-LAN, a remote power command or a menu write. The action refuses to run when the TV's Cast receiver reports it is on. Firmware behavior is experimental; visually verify that the display remains off, and turn Lounge Light off with the remote afterwards.
+
+3. If the normal color test does not work, run **Test alternative standby Ambilight**. Choose `cache` for direct RGB cache/manual mode, or `lounge` for the separate Lounge Light color endpoint (may require activation with the physical remote first). It holds a blue test color for 20 seconds and attempts to restore the previous settings, refusing to change anything if it cannot read the original settings. Select maximum brightness if needed. These methods are experimental; use them manually and check whether the light actually changes. A successful API response is not proof of physical LED output.
+
+The cache is read only during a manually requested test, not polled in standby.
 
 These diagnostics do not yet establish that a particular TV supports network control of Lounge Light. No automatic TV simulation is enabled.
 

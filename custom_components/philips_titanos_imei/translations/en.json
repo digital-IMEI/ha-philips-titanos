@@ -108,6 +108,12 @@
     },
     "tv_not_in_standby": {
       "message": "The TV does not report standby. Switch it off and try again."
+    },
+    "standby_snapshot_unavailable": {
+      "message": "The TV did not return a restorable {method} configuration. No test changes were made."
+    },
+    "standby_test_running": {
+      "message": "A standby Ambilight test is already running."
     }
   },
   "services": {
@@ -132,6 +138,24 @@
         "brightness": {
           "name": "Brightness",
           "description": "Ambilight intensity from 0 to 255 (maximum). Defaults to 64."
+        }
+      }
+    },
+    "test_standby_alternative": {
+      "name": "Test alternative standby Ambilight",
+      "description": "Try the manual color cache or the dedicated Lounge Light color setting for 20 seconds, then restore the previous settings. No TV power-on command.",
+      "fields": {
+        "config_entry_id": {
+          "name": "TV",
+          "description": "The paired Philips Titan OS TV."
+        },
+        "method": {
+          "name": "Method",
+          "description": "cache: manual RGB cache; lounge: dedicated Lounge Light color settings. Lounge Light may need to be activated with the remote first."
+        },
+        "brightness": {
+          "name": "Brightness",
+          "description": "Intensity from 0 to 255. Defaults to maximum brightness."
         }
       }
     }

@@ -12,6 +12,9 @@
     },
     "test_standby_color": {
       "service": "mdi:television-ambient-light"
+    },
+    "test_standby_alternative": {
+      "service": "mdi:flask-outline"
     }
   }
 }
