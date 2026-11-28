@@ -10,7 +10,7 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
-from custom_components.philips_titanos.api import ApiError
+from custom_components.philips_titanos_imei.api import ApiError
 from homeassistant.components.media_player import (
     ATTR_INPUT_SOURCE,
     ATTR_MEDIA_CONTENT_ID,
@@ -73,7 +73,7 @@ async def test_state_and_device(
     assert state.attributes["source_list"] == ["Home", "Live TV"]
 
     device = device_registry.async_get_device_by_identifier(
-        ("philips_titanos", SERIAL), init_integration.entry_id
+        ("philips_titanos_imei", SERIAL), init_integration.entry_id
     )
     assert device.manufacturer == "Philips"
     assert device.model == "43PUS8400/12"

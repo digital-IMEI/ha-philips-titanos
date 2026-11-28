@@ -1,4 +1,4 @@
-# Philips Titan OS TV for Home Assistant
+# Philips Titan OS TV (IMEI) for Home Assistant
 
 > This fork of [ksooo/ha-philips-titanos](https://github.com/ksooo/ha-philips-titanos) tests a persistent Ambilight on/off fix for the Philips 55PUS8001/12 (2026). The original integration and its Apache-2.0 license are retained. The change has not yet been verified on the physical TV; Lounge Light in standby is not supported by this change.
 
@@ -23,17 +23,19 @@ No Python packages besides Home Assistant's own are needed.
 ## Installation
 
 With [HACS](https://hacs.xyz): add `https://github.com/digital-IMEI/ha-philips-titanos`
-as a custom repository of type *Integration*, install **Philips Titan OS TV**
+as a custom repository of type *Integration*, install **Philips Titan OS TV (IMEI)**
 and restart Home Assistant.
 
-Without HACS: copy `custom_components/philips_titanos` into the
+Without HACS: copy `custom_components/philips_titanos_imei` into the
 `custom_components` folder of your configuration and restart.
+
+**Fork installation:** this fork uses its own domain (`philips_titanos_imei`) and folder to avoid the Marketplace ownership conflict with the upstream `philips_titanos` integration. Existing upstream configurations are not migrated. Disable the original config entry while testing this fork, and pair the TV in the new integration. If Marketplace still shows the old folder for this repository, remove this uninstalled custom repository and add it again to refresh its metadata.
 
 ## Setup
 
 The TV announces itself via zeroconf and shows up under *Settings ->
 Devices & services* as discovered. To add it by hand, choose *Add integration
--> Philips Titan OS TV* and enter its IP address.
+-> Philips Titan OS TV (IMEI)* and enter its IP address.
 
 1. Switch the TV on.
 2. Confirm the discovered TV, or enter its address.

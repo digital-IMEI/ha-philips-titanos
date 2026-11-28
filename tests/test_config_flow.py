@@ -5,8 +5,8 @@ from unittest.mock import AsyncMock
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.philips_titanos.api import CannotConnect, PairingError
-from custom_components.philips_titanos.const import (
+from custom_components.philips_titanos_imei.api import CannotConnect, PairingError
+from custom_components.philips_titanos_imei.const import (
     CONF_AUTH_KEY,
     CONF_DEVICE_ID,
     DOMAIN,

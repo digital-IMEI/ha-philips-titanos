@@ -69,7 +69,7 @@ async def test_power(
 @pytest.mark.usefixtures("init_integration")
 async def test_send_command(hass: HomeAssistant, mock_client: AsyncMock) -> None:
     """Send keys in order, repeated, with a pause in between."""
-    with patch("custom_components.philips_titanos.remote.asyncio.sleep") as sleep:
+    with patch("custom_components.philips_titanos_imei.remote.asyncio.sleep") as sleep:
         await _call(
             hass,
             SERVICE_SEND_COMMAND,

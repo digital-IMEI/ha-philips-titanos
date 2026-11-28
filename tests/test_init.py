@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.philips_titanos.api import CannotConnect, InvalidAuth
+from custom_components.philips_titanos_imei.api import CannotConnect, InvalidAuth
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.core import HomeAssistant
 

@@ -8,7 +8,7 @@ any of it.
 
 ## The API
 
-`custom_components/philips_titanos/api.py`
+`custom_components/philips_titanos_imei/api.py`
 
 | What | Value |
 | --- | --- |

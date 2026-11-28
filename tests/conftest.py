@@ -11,12 +11,12 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.philips_titanos.api import (
+from custom_components.philips_titanos_imei.api import (
     _SHARED_KEY,
     PairingSession,
     TitanOSClient,
 )
-from custom_components.philips_titanos.const import (
+from custom_components.philips_titanos_imei.const import (
     CONF_AUTH_KEY,
     CONF_DEVICE_ID,
     DOMAIN,
@@ -141,10 +141,10 @@ def mock_client() -> Generator[AsyncMock]:
     client.get_menu_values.return_value = {}
     with (
         patch(
-            "custom_components.philips_titanos.config_flow.TitanOSClient",
+            "custom_components.philips_titanos_imei.config_flow.TitanOSClient",
             return_value=client,
         ),
-        patch("custom_components.philips_titanos.TitanOSClient", return_value=client),
+        patch("custom_components.philips_titanos_imei.TitanOSClient", return_value=client),
     ):
         yield client
 
@@ -153,7 +153,7 @@ def mock_client() -> Generator[AsyncMock]:
 def mock_wake_on_lan() -> Generator[AsyncMock]:
     """Mock sending the magic packet."""
     with patch(
-        "custom_components.philips_titanos.coordinator.wake_on_lan"
+        "custom_components.philips_titanos_imei.coordinator.wake_on_lan"
     ) as wake_on_lan:
         yield wake_on_lan
 
