@@ -124,6 +124,10 @@
         "config_entry_id": {
           "name": "TV",
           "description": "The paired Philips Titan OS TV to inspect."
+        },
+        "include_cache": {
+          "name": "Include RGB cache",
+          "description": "Read the LED cache once. Optional; some firmware has unstable cache endpoints."
         }
       }
     },
@@ -143,7 +147,7 @@
     },
     "test_standby_alternative": {
       "name": "Test alternative standby Ambilight",
-      "description": "Try the manual color cache or the dedicated Lounge Light color setting for 20 seconds, then restore the previous settings. No TV power-on command.",
+      "description": "Run a bounded standby Ambilight experiment using one known API path, then attempt to restore the previously reported settings. No TV power-on command. Observe the screen and LEDs.",
       "fields": {
         "config_entry_id": {
           "name": "TV",
@@ -151,11 +155,15 @@
         },
         "method": {
           "name": "Method",
-          "description": "cache: manual RGB cache; lounge: dedicated Lounge Light color settings. Lounge Light may need to be activated with the remote first."
+          "description": "cache: manual RGB; cache_expert: expert algorithm; cache_zones: separate LED sides; lounge: dedicated settings; power/power_color: Ambilight power; menu_fixed/menu_app/menu_app_cache: persistent menu selection with restoration."
         },
         "brightness": {
           "name": "Brightness",
           "description": "Intensity from 0 to 255. Defaults to maximum brightness."
+        },
+        "duration": {
+          "name": "Test duration",
+          "description": "Hold the test for 5–60 seconds before sending restoration commands."
         }
       }
     }

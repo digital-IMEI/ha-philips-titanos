@@ -195,9 +195,25 @@ The normal Ambilight entity remains unavailable with the TV in standby. The foll
 1. In **Developer tools → Actions**, choose **Philips Titan OS TV (IMEI): Inspect Ambilight** and select the paired TV. Run it with the TV and Lounge Light off, then again with Lounge Light enabled using the physical remote. Compare the response (power, mode, style, LED summary and Ambilight menu information). No command is sent that changes the TV.
 2. With the screen still off and Lounge Light on, optionally run **Test standby Ambilight color**. This sends a single blue color at the selected brightness (0–255, default 64) via the authenticated Ambilight API, without Wake-on-LAN, a remote power command or a menu write. The action refuses to run when the TV's Cast receiver reports it is on. Firmware behavior is experimental; visually verify that the display remains off, and turn Lounge Light off with the remote afterwards.
 
-3. If the normal color test does not work, run **Test alternative standby Ambilight**. Choose `cache` for direct RGB cache/manual mode, or `lounge` for the separate Lounge Light color endpoint (may require activation with the physical remote first). It holds a blue test color for 20 seconds and attempts to restore the previous settings, refusing to change anything if it cannot read the original settings. Select maximum brightness if needed. These methods are experimental; use them manually and check whether the light actually changes. A successful API response is not proof of physical LED output.
+3. If the normal color test does not work, run **Test alternative standby Ambilight**. Select one method at a time:
 
-The cache is read only during a manually requested test, not polled in standby.
+| Method | Test |
+| --- | --- |
+| `cache` | Whole-strip RGB in manual mode |
+| `cache_expert` | RGB input through the expert algorithm |
+| `cache_zones` | Distinct colors for the LED sides reported by the TV |
+| `lounge` | Dedicated Lounge Light color settings (may need the physical remote to start Lounge first) |
+| `power` | Explicit Ambilight power-on command |
+| `power_color` | Ambilight power on, then direct fixed color |
+| `menu_fixed` | Select fixed-color menu mode, then set color |
+| `menu_app` | Select Follow App menu mode, then set color |
+| `menu_app_cache` | Select Follow App and try the manual color cache |
+
+The alternative tests default to 20 seconds and maximum brightness; you can pick 5–60 seconds and a lower intensity. They do not send any TV power-on commands. They attempt to restore the previously reported settings, but these are undocumented on this firmware and may not reflect the physical LEDs. **Run the power/menu tests while you can see the TV and have the remote available, and verify restoration.** Avoid automating these experimental actions.
+
+The extended inspection includes firmware power/screen status, activity, measured/processed LED values, topology, supported Ambilight styles and menu values. The optional **Include RGB cache** switch reads the cache once; it is never polled automatically because some firmware has reported instability.
+
+See [Standby research and test matrix](STANDBY-RESEARCH.md).
 
 These diagnostics do not yet establish that a particular TV supports network control of Lounge Light. No automatic TV simulation is enabled.
 

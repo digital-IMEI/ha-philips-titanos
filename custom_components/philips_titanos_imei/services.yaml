@@ -5,6 +5,11 @@ inspect_ambilight:
       selector:
         config_entry:
           integration: philips_titanos_imei
+    include_cache:
+      required: false
+      default: false
+      selector:
+        boolean:
 
 test_standby_color:
   fields:
@@ -37,7 +42,14 @@ test_standby_alternative:
         select:
           options:
             - cache
+            - cache_expert
+            - cache_zones
             - lounge
+            - power
+            - power_color
+            - menu_fixed
+            - menu_app
+            - menu_app_cache
     brightness:
       required: false
       default: 255
@@ -46,4 +58,14 @@ test_standby_alternative:
           min: 0
           max: 255
           step: 1
+          mode: slider
+    duration:
+      required: false
+      default: 20
+      selector:
+        number:
+          min: 5
+          max: 60
+          step: 1
+          unit_of_measurement: s
           mode: slider

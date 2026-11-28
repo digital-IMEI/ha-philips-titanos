@@ -124,6 +124,10 @@
         "config_entry_id": {
           "name": "Fernseher",
           "description": "Der gekoppelte Philips Titan OS Fernseher."
+        },
+        "include_cache": {
+          "name": "RGB-Farbspeicher einschließen",
+          "description": "Liest den LED-Farbspeicher einmal. Optional; bei manchen Firmware-Versionen instabil."
         }
       }
     },
@@ -143,7 +147,7 @@
     },
     "test_standby_alternative": {
       "name": "Alternative Ambilight-Methode im Standby testen",
-      "description": "Testet für 20 Sekunden den manuellen Farbspeicher oder die separate Lounge-Light-Farbe und stellt die vorherigen Einstellungen wieder her. Kein Einschaltbefehl.",
+      "description": "Testet einen bekannten Ambilight-API-Pfad im Standby und versucht, die zuvor gemeldeten Einstellungen wiederherzustellen. Kein Einschaltbefehl. Bildschirm und LEDs beobachten.",
       "fields": {
         "config_entry_id": {
           "name": "Fernseher",
@@ -151,11 +155,15 @@
         },
         "method": {
           "name": "Methode",
-          "description": "cache: manueller RGB-Farbspeicher; lounge: separate Lounge-Light-Farbe. Lounge Light muss möglicherweise zuerst mit der Fernbedienung aktiviert werden."
+          "description": "cache: manuelles RGB; cache_expert: Expertenmodus; cache_zones: getrennte LED-Seiten; lounge: separate Einstellungen; power/power_color: Ambilight-Leistung; menu_fixed/menu_app/menu_app_cache: Menüauswahl mit Wiederherstellung."
         },
         "brightness": {
           "name": "Helligkeit",
           "description": "Helligkeit von 0 bis 255. Standard ist die maximale Helligkeit."
+        },
+        "duration": {
+          "name": "Testdauer",
+          "description": "Test für 5–60 Sekunden, danach Wiederherstellungsbefehle senden."
         }
       }
     }

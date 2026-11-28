@@ -4,9 +4,10 @@ All notable changes to the IMEI fork are documented here.
 
 ## [0.1.6] - 2026-11-28
 
-- Inspect the dedicated Lounge Light settings endpoint, if the TV supports it.
-- Add two explicit, experimental standby alternatives: the manual RGB cache and separate Lounge Light color settings.
-- Each alternative test lasts 20 seconds and attempts to restore the previous settings. No TV power command is sent.
+- Extend on-demand diagnostics with firmware power/screen state, LED topology, measured colors, the separate Lounge Light endpoint, relevant menu values, and an optional one-shot RGB cache read.
+- Add nine manual alternative tests covering Ambilight power, direct color, manual/expert RGB cache, separate LED zones, Lounge settings, and fixed-color/Follow App menu modes.
+- Allow 5–60 second test runs and configurable brightness, with best-effort restoration of the previously reported settings. No TV wake command is sent.
+- Document the research sources, current limits and test matrix.
 - Keep the normal TV and Ambilight entity behavior unchanged.
 
 ## [0.1.5] - 2026-11-28
