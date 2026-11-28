@@ -1,6 +1,20 @@
 # Philips Titan OS TV (IMEI) for Home Assistant
 
-> This fork of [ksooo/ha-philips-titanos](https://github.com/ksooo/ha-philips-titanos) tests a persistent Ambilight on/off fix for the Philips 55PUS8001/12 (2026). The original integration and its Apache-2.0 license are retained. The change has not yet been verified on the physical TV; Lounge Light in standby is not supported by this change.
+![Philips Titan OS TV (IMEI)](custom_components/philips_titanos_imei/brand/icon.png)
+
+**Local Philips Titan OS television control with a persistent Ambilight on/off fix, confirmed on the Philips 55PUS8001/12 (2026).**
+
+This maintained fork of [ksooo/ha-philips-titanos](https://github.com/ksooo/ha-philips-titanos) fixes the issue where Ambilight briefly flashes and then switches off again. It selects the TV's persistent Ambilight menu mode before applying a style, with the original API path retained as a fallback.
+
+| | |
+| --- | --- |
+| Current version | **0.1.3** |
+| Home Assistant | 2026.11 or newer |
+| Integration domain | `philips_titanos_imei` |
+| Connection | Local JointSpace API v6 |
+| Changelog | [Release history](CHANGELOG.md) |
+
+**Ambilight in standby (Lounge Light) is not supported yet.** The confirmed fix applies while the TV is on.
 
 Controls Philips TVs running Titan OS over their local JointSpace API, version
 6. It is written for these TVs rather than adapted from the Android TV models
@@ -8,12 +22,19 @@ the built-in `philips_js` integration serves, because their firmware behaves
 differently: most of what it reports is not what the TV is doing, see
 [MAINTENANCE.md](MAINTENANCE.md).
 
-Tested on a 43PUS8400/12. Other Titan OS models and the Linux-based Philips
-TVs from 2023 report the same API and are accepted, but are untested.
+## Compatibility
+
+| Model | Status |
+| --- | --- |
+| Philips 55PUS8001/12 (2026), API 6.1.0 | Ambilight on/off fix confirmed on physical hardware |
+| Philips 43PUS8400/12 | Original upstream reference model; fork not independently retested |
+| Other Titan OS / Linux-based Philips TVs | Compatibility varies by model and firmware; not verified |
+
+The original TV control functionality is retained. This is a community-maintained integration; it is not an official Philips or Home Assistant integration.
 
 ## Requirements
 
-* Home Assistant 2026.10 or newer
+* Home Assistant 2026.11 or newer (built-in Marketplace)
 * The TV in the same network as Home Assistant, switched on for pairing
 * Chromecast built-in left enabled on the TV. Its port is the only reliable
   sign of whether the TV is on.
@@ -22,14 +43,24 @@ No Python packages besides Home Assistant's own are needed.
 
 ## Installation
 
-With [HACS](https://hacs.xyz): add `https://github.com/digital-IMEI/ha-philips-titanos`
-as a custom repository of type *Integration*, install **Philips Titan OS TV (IMEI)**
-and restart Home Assistant.
+### Home Assistant Marketplace
 
-Without HACS: copy `custom_components/philips_titanos_imei` into the
-`custom_components` folder of your configuration and restart.
+<!-- ha-marketplace:exclude-start -->
+[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=digital-IMEI&repository=ha-philips-titanos&category=integration)
+<!-- ha-marketplace:exclude-end -->
 
-**Fork installation:** this fork uses its own domain (`philips_titanos_imei`) and folder to avoid the Marketplace ownership conflict with the upstream `philips_titanos` integration. Existing upstream configurations are not migrated. Disable the original config entry while testing this fork, and pair the TV in the new integration. If Marketplace still shows the old folder for this repository, remove this uninstalled custom repository and add it again to refresh its metadata.
+1. Open **Settings → Marketplace**.
+2. Open the menu and add the custom repository `https://github.com/digital-IMEI/ha-philips-titanos` with type **Integration**.
+3. Install **Philips Titan OS TV (IMEI)**; restart Home Assistant if prompted.
+4. Add the integration under **Settings → Devices & services** and pair the TV with the PIN shown on its screen.
+
+The fork has its own domain and installation directory, so it does not overwrite the original integration or conflict with its Marketplace repository. Existing upstream configuration entries are not migrated. Disable the original integration during testing to avoid concurrent polling. The new integration will have its own entities.
+
+If Marketplace still displays the old domain from version 0.1.1, remove the uninstalled custom repository and add it again to refresh the repository metadata.
+
+### Manual installation
+
+Copy `custom_components/philips_titanos_imei` into your Home Assistant configuration's `custom_components` directory and restart Home Assistant.
 
 ## Setup
 
@@ -119,6 +150,20 @@ Holding a key is not supported.
 
 ## Ambilight
 
+The fork fixes persistent Ambilight activation on the confirmed 2026 model: turning the Home Assistant light on selects the TV's main Ambilight mode before setting its video or audio effect.
+
+A simple on/off automation can use `light.turn_on` or `light.turn_off` with your Ambilight entity. To explicitly restore the standard video-following style:
+
+```yaml
+action: light.turn_on
+target:
+  entity_id: light.tv_ambilight
+data:
+  effect: video_standard
+```
+
+Replace the example entity ID with the one in your Home Assistant instance.
+
 Ambilight is a light with color, brightness and the TV's styles as effects:
 `video_*` follow the picture, `audio_*` the sound. Choosing a color or a
 brightness switches to a fixed color. While a style runs, the light reports
@@ -154,9 +199,12 @@ uv run ruff format
 uv run ruff check
 ```
 
-On GitHub, every push is checked with the HACS validation and Home
-Assistant's hassfest, and once a week again against their latest rules.
+The repository includes HACS/Marketplace validation, hassfest, and an automated test workflow. GitHub Actions must be enabled for these checks on a fork.
+
+### Releases
+
+Versions use semantic versioning. Keep `manifest.json`, `pyproject.toml`, and the corresponding entry in `CHANGELOG.md` aligned. The **Publish release** workflow creates a GitHub Release with a tag matching the manifest version, so the Marketplace can show the version and release notes rather than a commit hash.
 
 ## License
 
-Apache 2.0, see [LICENSE](LICENSE).
+Apache 2.0, see [LICENSE](LICENSE). Original integration and artwork by [ksooo](https://github.com/ksooo/ha-philips-titanos); this fork retains the upstream license and credits.

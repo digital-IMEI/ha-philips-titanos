@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to the IMEI fork are documented here.
+
+## [0.1.3] - 2026-11-28
+
+### Confirmed
+- Ambilight can now be switched on and off while the TV is on, confirmed on a Philips 55PUS8001/12 (2026) with JointSpace API 6.1.0.
+
+### Marketplace
+- Add the **TV & streaming** integration category and a clear compatibility and installation guide for Home Assistant 2026.11+.
+- Keep the independent integration domain `philips_titanos_imei` to avoid repository ownership conflicts.
+- Align the manifest and project version, add release notes, and prepare a GitHub release workflow.
+- Add a test job alongside HACS and hassfest validation.
+
+### Known limitation
+- Lounge Light / Ambilight in standby is not supported.
+
+## [0.1.2] - 2026-11-28
+
+- Use a separate integration domain and directory to allow installation alongside the original Titan OS integration.
+- Update names, imports, tests and documentation to match the new domain.
+
+## [0.1.1] - 2026-11-28
+
+- Fix the Ambilight flash-then-off issue by selecting the persistent menu mode before the desired effect.
+- Preserve the original API fallback for firmware with a different menu implementation.
+- Add regression coverage for this command sequence.
+
+## [0.1.0]
+
+- Original integration by [ksooo](https://github.com/ksooo/ha-philips-titanos).

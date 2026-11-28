@@ -1,0 +1,57 @@
+name: Publish release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - custom_components/philips_titanos_imei/manifest.json
+      - CHANGELOG.md
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'digital-IMEI/ha-philips-titanos' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate version and extract release notes
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import tomllib
+          from pathlib import Path
+
+          manifest = json.loads(Path("custom_components/philips_titanos_imei/manifest.json").read_text())
+          version = manifest["version"]
+          project = tomllib.loads(Path("pyproject.toml").read_text())
+          assert re.fullmatch(r"\d+\.\d+\.\d+", version), "Expected a stable semantic version"
+          assert project["project"]["version"] == version, "Version mismatch"
+          hacs = json.loads(Path("hacs.json").read_text())
+          assert manifest["domain"] == "philips_titanos_imei"
+          assert manifest["name"] == hacs["name"], "Integration name mismatch"
+          changelog = Path("CHANGELOG.md").read_text()
+          pattern = rf"^## \[{re.escape(version)}\](?:[^\n]*)\n(.*?)(?=^## \[|\Z)"
+          match = re.search(pattern, changelog, re.M | re.S)
+          assert match and match.group(1).strip(), "Missing release notes"
+          Path(os.environ["RUNNER_TEMP"], "release-notes.md").write_text(match.group(1).strip() + "\n")
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              env.write(f"VERSION={version}\n")
+          PY
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "Release $VERSION already exists."
+            exit 0
+          fi
+          gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" --latest
