@@ -18,6 +18,7 @@ from homeassistant.exceptions import (
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import (
+    ApiError,
     InvalidAuth,
     SystemInfo,
     TitanOSClient,
@@ -138,6 +139,7 @@ class TitanOSCoordinator(DataUpdateCoordinator[TitanOSData]):
         # Menu node and list item for each style that has one.
         self.ambilight_menu: dict[AmbilightStyle, tuple[int, int]] = {}
         self._ambilight_style_node: int | None = None
+        self._ambilight_mode_nodes: dict[str, int] = {}
         self.has_ambilight = bool(
             system.featuring.get("jsonfeatures", {}).get("ambilight")
         )
@@ -245,19 +247,56 @@ class TitanOSCoordinator(DataUpdateCoordinator[TitanOSData]):
         ]
         self.ambilight_styles = result
         menu = await self.client.get_menu_structure()
-        if off := find_menu_node(menu, "ambilight_off"):
+        if off := find_menu_node(menu, "ambilight_off", "MAIN_AMBILIGHT_STYLE_OFF"):
             self.ambilight_off_node = off["node_id"]
-        if style_node := find_menu_node(menu, "ambilight_style"):
+        if style_node := find_menu_node(menu, "ambilight_style", "MAIN_AMBILIGHT_STYLE"):
             self._ambilight_style_node = style_node["node_id"]
-        for context in ("ambilight_follow_video", "ambilight_follow_audio"):
-            if not (node := find_menu_node(menu, context)):
+        for family, context in (
+            ("FOLLOW_VIDEO", "ambilight_follow_video"),
+            ("FOLLOW_AUDIO", "ambilight_follow_audio"),
+        ):
+            if not (node := find_menu_node(menu, context, f"MAIN_{family}")):
                 continue
+            self._ambilight_mode_nodes[family] = node["node_id"]
             for item in node.get("data", {}).get("enums", []):
-                if style := MENU_STYLES.get(item.get("string_id")):
+                string_id = str(item.get("string_id") or "")
+                if not string_id.startswith("MLM_PHM_KEY_"):
+                    string_id = "MLM_PHM_KEY_" + string_id
+                if style := MENU_STYLES.get(string_id):
                     self.ambilight_menu[AmbilightStyle(*style)] = (
                         node["node_id"],
                         item["enum_id"],
                     )
+
+    async def async_apply_ambilight_style(self, style: AmbilightStyle) -> None:
+        """Set the main menu mode before restoring a video or audio style."""
+        menu = self.ambilight_menu.get(style)
+        if (
+            (parent := self._ambilight_style_node) is not None
+            and (mode := self._ambilight_mode_nodes.get(style.style)) is not None
+        ):
+            try:
+                await self.client.set_ambilight_menu_style(
+                    parent, mode, style.style, menu[1] if menu else None
+                )
+                # Prefer the persistent menu path. A direct configuration
+                # write is only needed if the desired style is not reported.
+                config = await self.client.get_ambilight_configuration()
+            except ApiError as err:
+                _LOGGER.debug(
+                    "Ambilight menu selection failed; using legacy path: %s", err
+                )
+            else:
+                if not config or (
+                    config.get("styleName") != style.style
+                    or config.get("menuSetting") != style.setting
+                ):
+                    await self.client.set_ambilight_style(style.style, style.setting)
+                return
+
+        if menu:
+            await self.client.activate_menu_node(*menu)
+        await self.client.set_ambilight_style(style.style, style.setting)
 
     async def _async_restore_ambilight(self) -> bool:
         """Apply the Ambilight style the menu holds.

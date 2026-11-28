@@ -1,5 +1,7 @@
 # Philips Titan OS TV for Home Assistant
 
+> This fork of [ksooo/ha-philips-titanos](https://github.com/ksooo/ha-philips-titanos) tests a persistent Ambilight on/off fix for the Philips 55PUS8001/12 (2026). The original integration and its Apache-2.0 license are retained. The change has not yet been verified on the physical TV; Lounge Light in standby is not supported by this change.
+
 Controls Philips TVs running Titan OS over their local JointSpace API, version
 6. It is written for these TVs rather than adapted from the Android TV models
 the built-in `philips_js` integration serves, because their firmware behaves
@@ -20,7 +22,7 @@ No Python packages besides Home Assistant's own are needed.
 
 ## Installation
 
-With [HACS](https://hacs.xyz): add `https://github.com/ksooo/ha-philips-titanos`
+With [HACS](https://hacs.xyz): add `https://github.com/digital-IMEI/ha-philips-titanos`
 as a custom repository of type *Integration*, install **Philips Titan OS TV**
 and restart Home Assistant.
 

@@ -108,12 +108,16 @@ def decrypt(value: str | None) -> str | None:
     return (unpadder.update(padded) + unpadder.finalize()).decode()
 
 
-def find_menu_node(node: dict[str, Any], context: str) -> dict[str, Any] | None:
-    """Return the settings menu node with this context."""
-    if node.get("context") == context:
+def find_menu_node(
+    node: dict[str, Any], context: str, string_id: str | None = None
+) -> dict[str, Any] | None:
+    """Return a settings node by context or its stable string identifier."""
+    if node.get("context") == context or (
+        string_id and str(node.get("string_id") or "").endswith(string_id)
+    ):
         return node
     for child in (node.get("data") or {}).get("nodes") or []:
-        if (found := find_menu_node(child, context)) is not None:
+        if (found := find_menu_node(child, context, string_id)) is not None:
             return found
     return None
 
@@ -289,6 +293,44 @@ class TitanOSClient:
     async def get_ambilight_processed(self) -> dict[str, Any]:
         """Return the colors the LEDs show, by layer, side and pixel."""
         return await self._request("GET", "/ambilight/processed") or {}
+
+    async def set_ambilight_menu_style(
+        self, parent_id: int, mode_id: int, style: str, item: int | None
+    ) -> None:
+        """Enable Ambilight and select its persistent menu mode.
+
+        On newer Titan OS firmware, writing the LED configuration alone can
+        produce a flash while the main Ambilight setting remains Off.
+        """
+        try:
+            await self._request("POST", "/ambilight/power", {"power": "On"})
+        except ApiError as err:
+            # Some firmware ignores or does not expose the power endpoint.
+            _LOGGER.debug("Ambilight power endpoint unavailable: %s", err)
+
+        async def update(node_id: int, string_id: str, data: dict[str, Any]) -> None:
+            await self._request(
+                "POST",
+                "/menuitems/settings/update",
+                {
+                    "values": [
+                        {
+                            "value": {
+                                "Nodeid": node_id,
+                                "Controllable": True,
+                                "Available": True,
+                                "string_id": string_id,
+                                "icon": "null",
+                                "data": data,
+                            }
+                        }
+                    ]
+                },
+            )
+
+        await update(parent_id, "MAIN_AMBILIGHT_STYLE", {"activenode_id": mode_id})
+        if item is not None:
+            await update(mode_id, f"MAIN_{style}", {"selected_item": item})
 
     async def set_ambilight_style(self, style: str, setting: str | None) -> None:
         """Switch Ambilight on with a style and optional algorithm."""

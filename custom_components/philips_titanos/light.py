@@ -78,11 +78,11 @@ class TitanOSAmbilight(TitanOSEntity, LightEntity):
     def _read_state(self) -> None:
         data = self.coordinator.data
         config = data.ambilight
-        self._attr_is_on = config is not None
+        self._attr_is_on = bool(config and config.get("styleName") != "OFF")
         self._attr_effect = None
         self._attr_hs_color = None
         self._attr_brightness = None
-        if config is None:
+        if not config or config.get("styleName") == "OFF":
             return
         style = config.get("styleName")
         if style == "FOLLOW_COLOR":
@@ -128,12 +128,8 @@ class TitanOSAmbilight(TitanOSEntity, LightEntity):
                 translation_key="unknown_effect",
                 translation_placeholders={"effect": effect},
             )
-        client = self.coordinator.client
-        if menu := self.coordinator.ambilight_menu.get(style):
-            await self.coordinator.async_command(client.activate_menu_node(*menu))
-        # Selecting the item the menu already shows changes nothing.
         await self.coordinator.async_command(
-            client.set_ambilight_style(style.style, style.setting)
+            self.coordinator.async_apply_ambilight_style(style)
         )
 
     async def _set_color(self, hs: tuple[float, float], brightness: int) -> None:

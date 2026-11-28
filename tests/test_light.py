@@ -183,9 +183,35 @@ async def test_turn_on_effect(
 async def test_turn_on_menu_style(hass: HomeAssistant, mock_client: AsyncMock) -> None:
     """Set a style the menu offers through the menu, so it survives standby."""
     await _call(hass, SERVICE_TURN_ON, **{ATTR_EFFECT: "video_game"})
-    mock_client.activate_menu_node.assert_awaited_once_with(320, 325)
+    mock_client.set_ambilight_menu_style.assert_awaited_once_with(
+        300, 320, "FOLLOW_VIDEO", 325
+    )
     mock_client.set_ambilight_style.assert_awaited_once_with("FOLLOW_VIDEO", "GAME")
     assert hass.states.get(ENTITY_ID).attributes[ATTR_EFFECT] == "video_game"
+
+
+@pytest.mark.usefixtures("tv", "init_integration")
+async def test_turn_on_2026_menu(
+    hass: HomeAssistant, mock_client: AsyncMock, tv: FakeAmbilight
+) -> None:
+    """Persist the main mode instead of flashing when the menu is Off."""
+    await _call(hass, SERVICE_TURN_OFF)
+    assert hass.states.get(ENTITY_ID).state == STATE_OFF
+
+    async def apply_menu(
+        parent: int, mode: int, style: str, item: int | None
+    ) -> None:
+        assert (parent, mode, style, item) == (300, 320, "FOLLOW_VIDEO", None)
+        tv.config = dict(STANDARD)
+
+    mock_client.set_ambilight_menu_style.side_effect = apply_menu
+    await _call(hass, SERVICE_TURN_ON, **{ATTR_EFFECT: "video_standard"})
+    mock_client.set_ambilight_menu_style.assert_awaited_once()
+    mock_client.set_ambilight_style.assert_not_awaited()
+    assert hass.states.get(ENTITY_ID).state == STATE_ON
+
+    await _call(hass, SERVICE_TURN_OFF)
+    assert hass.states.get(ENTITY_ID).state == STATE_OFF
 
 
 @pytest.mark.usefixtures("init_integration")
