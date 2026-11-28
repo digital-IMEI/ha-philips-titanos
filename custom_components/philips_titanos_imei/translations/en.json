@@ -123,11 +123,15 @@
     },
     "test_standby_color": {
       "name": "Test standby Ambilight color",
-      "description": "Try a low-brightness blue color while the TV is in standby, without a TV power-on command. Experimental.",
+      "description": "Try a blue color at the chosen brightness while the TV is in standby, without a TV power-on command. Experimental.",
       "fields": {
         "config_entry_id": {
           "name": "TV",
           "description": "The paired Philips Titan OS TV to test."
+        },
+        "brightness": {
+          "name": "Brightness",
+          "description": "Ambilight intensity from 0 to 255 (maximum). Defaults to 64."
         }
       }
     }

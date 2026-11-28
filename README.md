@@ -8,7 +8,7 @@ This maintained fork of [ksooo/ha-philips-titanos](https://github.com/ksooo/ha-p
 
 | | |
 | --- | --- |
-| Current version | **0.1.4** |
+| Current version | **0.1.5** |
 | Home Assistant | 2026.11 or newer |
 | Integration domain | `philips_titanos_imei` |
 | Connection | Local JointSpace API v6 |
@@ -193,7 +193,7 @@ applies that style.
 The normal Ambilight entity remains unavailable with the TV in standby. The following actions are deliberately manual and never poll the TV in standby:
 
 1. In **Developer tools → Actions**, choose **Philips Titan OS TV (IMEI): Inspect Ambilight** and select the paired TV. Run it with the TV and Lounge Light off, then again with Lounge Light enabled using the physical remote. Compare the response (power, mode, style, LED summary and Ambilight menu information). No command is sent that changes the TV.
-2. With the screen still off and Lounge Light on, optionally run **Test standby Ambilight color**. This sends a single low-brightness blue color via the authenticated Ambilight API, without Wake-on-LAN, a remote power command or a menu write. The action refuses to run when the TV's Cast receiver reports it is on. Firmware behavior is experimental; visually verify that the display remains off, and turn Lounge Light off with the remote afterwards.
+2. With the screen still off and Lounge Light on, optionally run **Test standby Ambilight color**. This sends a single blue color at the selected brightness (0–255, default 64) via the authenticated Ambilight API, without Wake-on-LAN, a remote power command or a menu write. The action refuses to run when the TV's Cast receiver reports it is on. Firmware behavior is experimental; visually verify that the display remains off, and turn Lounge Light off with the remote afterwards.
 
 These diagnostics do not yet establish that a particular TV supports network control of Lounge Light. No automatic TV simulation is enabled.
 

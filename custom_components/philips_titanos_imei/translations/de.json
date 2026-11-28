@@ -123,11 +123,15 @@
     },
     "test_standby_color": {
       "name": "Ambilight-Farbe im Standby testen",
-      "description": "Testet eine schwach leuchtende blaue Farbe im Standby ohne Einschaltbefehl. Experimentell.",
+      "description": "Testet im Standby eine blaue Farbe mit der gewählten Helligkeit ohne Einschaltbefehl. Experimentell.",
       "fields": {
         "config_entry_id": {
           "name": "Fernseher",
           "description": "Der gekoppelte Philips Titan OS Fernseher."
+        },
+        "brightness": {
+          "name": "Helligkeit",
+          "description": "Ambilight-Helligkeit von 0 bis 255 (Maximum). Standard: 64."
         }
       }
     }

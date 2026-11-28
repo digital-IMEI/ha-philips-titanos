@@ -2,6 +2,11 @@
 
 All notable changes to the IMEI fork are documented here.
 
+## [0.1.5] - 2026-11-28
+
+- Allow the manual standby color test to use any brightness from 0 to 255; maximum brightness is 255.
+- Keep the default test brightness at 64 and retain the standby guard.
+
 ## [0.1.4] - 2026-11-28
 
 - Add an on-demand, read-only Ambilight API probe, including power, mode, current configuration, supported styles, LED summary and relevant menu metadata.

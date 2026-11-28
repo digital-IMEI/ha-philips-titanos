@@ -25,6 +25,12 @@ TEST_STANDBY_COLOR = "test_standby_color"
 _ENTRY_SCHEMA = probatio.Schema(
     {probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string}
 )
+_COLOR_TEST_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
+        probatio.Optional("brightness", default=64): cv.byte,
+    }
+)
 
 
 def _identity(value: Any) -> Any:
@@ -150,10 +156,10 @@ def async_setup_services(hass: HomeAssistant) -> None:
             raise ServiceValidationError(
                 translation_domain=DOMAIN, translation_key="tv_not_in_standby"
             )
-        # One low-brightness blue color via the existing authenticated API.
+        # One adjustable-brightness blue color via the existing authenticated API.
         # No Wake-on-LAN, remote power key, or persistent menu write.
         await coordinator.async_command(
-            coordinator.client.set_ambilight_color(170, 255, 64)
+            coordinator.client.set_ambilight_color(170, 255, call.data["brightness"])
         )
 
     hass.services.async_register(
@@ -167,5 +173,5 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN,
         TEST_STANDBY_COLOR,
         test_standby_color,
-        schema=_ENTRY_SCHEMA,
+        schema=_COLOR_TEST_SCHEMA,
     )

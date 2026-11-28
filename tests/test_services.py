@@ -73,19 +73,24 @@ async def test_inspect_partial_api_failure(
     assert response["configuration"]["ok"]
 
 
+@pytest.mark.parametrize(("data", "brightness"), [({}, 64), ({"brightness": 255}, 255)])
 @pytest.mark.usefixtures("init_integration")
 async def test_standby_color(
-    hass: HomeAssistant, config_entry: MockConfigEntry, mock_client: AsyncMock
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_client: AsyncMock,
+    data: dict[str, int],
+    brightness: int,
 ) -> None:
     """A manually requested standby test sends only the fixed color."""
     mock_client.is_on.return_value = False
     await hass.services.async_call(
         DOMAIN,
         "test_standby_color",
-        {ATTR_CONFIG_ENTRY_ID: config_entry.entry_id},
+        {ATTR_CONFIG_ENTRY_ID: config_entry.entry_id, **data},
         blocking=True,
     )
-    mock_client.set_ambilight_color.assert_awaited_once_with(170, 255, 64)
+    mock_client.set_ambilight_color.assert_awaited_once_with(170, 255, brightness)
     mock_client.send_key.assert_not_awaited()
     mock_client.activate_menu_node.assert_not_awaited()
 
