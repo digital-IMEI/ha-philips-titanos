@@ -28,6 +28,14 @@ The cache test did not establish color control: a requested color produced white
 
 **Next research requirement:** a documented or independently verified supported command for changing the official app's three color zones on this model in standby. No such command has yet been established. Retain the read-only diagnostics and the confirmed normal Ambilight on/off and Standard video mode; avoid further speculative firmware writes.
 
+## Aurora investigation
+
+A later observation showed a changing, multi-colored light effect with a dark screen and Cast online. During this scenario, the ordinary Ambilight state reported the Standard video style and zero processed LEDs; the existing Home Assistant Standard action and the ordinary Ambilight remote key did not start the observed effect. The physical remote could not restore this exact effect either. The official Philips app can start it. This is consistent with an app-managed ambient mode rather than ordinary video-following lighting, but the readback alone does not establish which application is active.
+
+The [55PUS8001 manual, chapter 12](https://www.documents.philips.com/assets/20260528/4e60ec22aa664519ba99b4580096e597.pdf) documents Aurora as a separate ambient application and its native autostart on entering standby. It does not establish independent network activation, a selective Home Assistant trigger, or whether the display remains off during autostart. A community Homebridge project documents Aurora settings for Philips Android TVs, but does not demonstrate activation of the observed effect on this Titan OS model. No working, supported Titan OS Aurora command has been verified.
+
+Do not publish another speculative hardware write test as a working feature. Verification requires access to the actual TV or an independently confirmed supported implementation for the same behavior.
+
 ## Research sources
 
 - [Philips official Titan OS Lounge Light instructions](https://tpvcrmplus.my.site.com/TPVB2B/s/article/How-to-use-the-Ambilight-function-without-turning-on-the-Philips-Linux-based-TV-and-Titan-OS-TV-1711639764874): describes using Lounge Light with the physical remote.
