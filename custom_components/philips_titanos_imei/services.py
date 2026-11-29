@@ -5,6 +5,7 @@ from typing import Any
 
 import probatio
 
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import ATTR_CONFIG_ENTRY_ID
 from homeassistant.core import (
     HomeAssistant,
@@ -16,10 +17,11 @@ from homeassistant.core import (
 from homeassistant.helpers import config_validation as cv, service
 
 from .api import ApiError, TitanOSClient, TitanOSError
-from .app_color import async_test_app_color
+from .app_color import FIELDS, async_test_app_color
+from .command_parameters import is_byte, normal_light_parameters
 from .const import DOMAIN
 from .coordinator import TitanOSConfigEntry
-from .manual_tests import async_test_ambilight
+from .manual_tests import async_command_ambilight, async_test_ambilight
 from .simulation import async_test_tv_simulation
 from .standby_cache import CacheSessions, async_test_standby_cache
 
@@ -28,6 +30,7 @@ TEST_TV_SIMULATION = "test_tv_simulation"
 TEST_AMBILIGHT = "test_ambilight"
 TEST_STANDBY_CACHE = "test_standby_cache"
 TEST_APP_COLOR = "test_app_color"
+TV_COMMAND = "tv_command"
 _ENTRY_SCHEMA = probatio.Schema(
     {probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string}
 )
@@ -53,6 +56,14 @@ _APP_COLOR_SCHEMA = probatio.Schema(
         probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
         probatio.Required("option"): cv.string,
         probatio.Optional("value", default=60): cv.byte,
+    }
+)
+
+_COMMAND_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
+        probatio.Required("command"): cv.string,
+        probatio.Optional("parameters", default=dict): dict,
     }
 )
 
@@ -161,6 +172,91 @@ async def async_inspect_ambilight(client: TitanOSClient) -> ServiceResponse:
     return report
 
 
+def _zone_summary(pixels: dict[str, Any]) -> dict[str, Any]:
+    """Summarize each ordinary LED side without extra API requests."""
+    sides: dict[str, dict[str, Any]] = {}
+    for layer_id, layer in pixels.items():
+        if not isinstance(layer, dict):
+            continue
+        for side in ("left", "top", "right", "bottom"):
+            if isinstance(layer.get(side), dict):
+                sides.setdefault(side, {})[layer_id] = {side: layer[side]}
+    return {
+        "total": _led_summary(pixels),
+        "zones": {side: _led_summary(data) for side, data in sides.items()},
+    }
+
+
+async def async_tv_command(
+    hass: HomeAssistant,
+    entry: TitanOSConfigEntry,
+    command: str,
+    parameters: dict[str, Any],
+) -> ServiceResponse:
+    """Dispatch an explicit known command; never accept a raw path or payload."""
+    if entry.state is not ConfigEntryState.LOADED:
+        return {"status": "not_started", "reason": "integration_not_loaded"}
+    client = entry.runtime_data.client
+    invalid = {"status": "not_started", "reason": "invalid_parameters"}
+
+    if command == "inspect":
+        if parameters:
+            return invalid
+        return {
+            "command": command,
+            "status": "observed",
+            "result": await async_inspect_ambilight(client),
+        }
+    if command == "read":
+        resource = parameters.get("resource")
+        if set(parameters) != {"resource"} or not isinstance(resource, str):
+            return invalid
+        readers = {
+            "configuration": (client.get_ambilight_configuration, _identity),
+            "mode": (client.get_ambilight_mode, _identity),
+            "power": (client.get_ambilight_power, _identity),
+            "styles": (client.get_ambilight_styles, _identity),
+            "leds": (client.get_ambilight_processed, _zone_summary),
+            "menu": (client.get_menu_structure, _menu_summary),
+        }
+        if resource not in readers:
+            return {"status": "not_started", "reason": "unknown_resource"}
+        read, summarize = readers[resource]
+        result = await _read(read(), summarize)
+        return {
+            "command": command,
+            "resource": resource,
+            "status": "observed" if result["ok"] else "read_failed",
+            "result": result,
+        }
+    if command == "app_color":
+        setting = parameters.get("setting")
+        if not isinstance(setting, str) or setting not in (*FIELDS, "status"):
+            return invalid
+        if setting == "status" and set(parameters) == {"setting"}:
+            value = 0
+        elif (
+            set(parameters) == {"setting", "value"}
+            and is_byte(parameters["value"])
+        ):
+            value = parameters["value"]
+        else:
+            return invalid
+        return {
+            "command": command,
+            **(await async_test_app_color(entry, setting, value)),
+        }
+    if command == "ambilight":
+        valid, data = normal_light_parameters(parameters)
+        if not valid:
+            return invalid
+        return {
+            "command": command,
+            **(await async_command_ambilight(hass, entry, command, data)),
+        }
+    return {"status": "not_started", "reason": "unknown_command"}
+
+
 @callback
 def async_setup_services(hass: HomeAssistant) -> None:
     """Register manually requested diagnostics and the active-TV demo."""
@@ -234,6 +330,20 @@ def async_setup_services(hass: HomeAssistant) -> None:
         finally:
             running.discard(entry.entry_id)
 
+    async def tv_command(call: ServiceCall) -> ServiceResponse:
+        entry: TitanOSConfigEntry = service.async_get_config_entry(
+            hass, DOMAIN, call.data[ATTR_CONFIG_ENTRY_ID]
+        )
+        if entry.entry_id in running:
+            return {"status": "not_started", "reason": "already_running"}
+        running.add(entry.entry_id)
+        try:
+            return await async_tv_command(
+                hass, entry, call.data["command"], call.data["parameters"]
+            )
+        finally:
+            running.discard(entry.entry_id)
+
     hass.services.async_register(
         DOMAIN,
         INSPECT_AMBILIGHT,
@@ -267,5 +377,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
         TEST_APP_COLOR,
         test_app_color,
         schema=_APP_COLOR_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        TV_COMMAND,
+        tv_command,
+        schema=_COMMAND_SCHEMA,
         supports_response=SupportsResponse.ONLY,
     )

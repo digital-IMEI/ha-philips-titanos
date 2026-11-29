@@ -204,3 +204,29 @@ test_app_color:
           max: 255
           step: 1
           mode: slider
+
+tv_command:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: philips_titanos_imei
+    command:
+      required: true
+      default: inspect
+      selector:
+        select:
+          options:
+            - label: "Inspect Ambilight"
+              value: inspect
+            - label: "Read a known Ambilight resource"
+              value: read
+            - label: "Active app color setting"
+              value: app_color
+            - label: "Normal Ambilight light command"
+              value: ambilight
+    parameters:
+      required: false
+      selector:
+        object:

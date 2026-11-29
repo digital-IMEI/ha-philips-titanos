@@ -189,6 +189,24 @@
           "description": "New value (0–255); ignored for Status only."
         }
       }
+    },
+    "tv_command": {
+      "name": "TV command",
+      "description": "Send a recognized Ambilight command with editable parameters. Read-only diagnostics and validated normal controls; not an arbitrary HTTP request.",
+      "fields": {
+        "config_entry_id": {
+          "name": "TV",
+          "description": "The paired Philips Titan OS television."
+        },
+        "command": {
+          "name": "Command",
+          "description": "Select a supported command."
+        },
+        "parameters": {
+          "name": "Parameters",
+          "description": "YAML mapping. Read: resource (configuration, mode, power, styles, leds, menu). App color: setting and value. Ambilight: operation and standard color/effect fields."
+        }
+      }
     }
   }
 }

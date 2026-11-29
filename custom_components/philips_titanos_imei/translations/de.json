@@ -189,6 +189,24 @@
           "description": "Neuer Wert (0–255), nur für Einstellungen."
         }
       }
+    },
+    "tv_command": {
+      "name": "TV-Befehl",
+      "description": "Unterstützten Ambilight-Befehl mit anpassbaren Parametern ausführen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Fernseher",
+          "description": "Der gekoppelte Philips Titan OS Fernseher."
+        },
+        "command": {
+          "name": "Befehl",
+          "description": "Wähle einen unterstützten Befehl."
+        },
+        "parameters": {
+          "name": "Parameter",
+          "description": "YAML-Zuordnung für den gewählten Befehl."
+        }
+      }
     }
   }
 }

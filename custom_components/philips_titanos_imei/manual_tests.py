@@ -89,6 +89,16 @@ async def async_test_ambilight(
     """Run one standard light action only on a confirmed online TV."""
     if option not in TEST_OPTIONS:
         return {"status": "not_started", "reason": "unknown_option"}
+    return await async_command_ambilight(hass, entry, option, TEST_OPTIONS[option])
+
+
+async def async_command_ambilight(
+    hass: HomeAssistant,
+    entry: TitanOSConfigEntry,
+    option: str,
+    data: dict[str, Any] | bool | None,
+) -> ServiceResponse:
+    """Use the normal entity and confirm a live TV before any write."""
     if entry.state is not ConfigEntryState.LOADED:
         return {"status": "not_started", "reason": "integration_not_loaded"}
 
@@ -98,7 +108,7 @@ async def async_test_ambilight(
     )
     before = await _snapshot(hass, entry, entity_id)
     report: ServiceResponse = {"option": option, "before": before}
-    if option == "observe":
+    if data is None:
         return {**report, "status": "observed"}
 
     if not entity_id or before["entity_state"] in (
@@ -112,7 +122,6 @@ async def async_test_ambilight(
     ):
         return {**report, "status": "not_started", "reason": "tv_not_confirmed_on"}
 
-    data = TEST_OPTIONS[option]
     if isinstance(data, dict) and (
         (effect := data.get("effect"))
         and effect not in before["supported_effects"]

@@ -21,6 +21,9 @@
     },
     "test_app_color": {
       "service": "mdi:palette"
+    },
+    "tv_command": {
+      "service": "mdi:remote"
     }
   }
 }

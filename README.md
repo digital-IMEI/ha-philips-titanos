@@ -8,7 +8,7 @@ This maintained fork of [ksooo/ha-philips-titanos](https://github.com/ksooo/ha-p
 
 | | |
 | --- | --- |
-| Current version | **0.1.11** |
+| Current version | **0.1.12** |
 | Home Assistant | 2026.11 or newer |
 | Integration domain | `philips_titanos_imei` |
 | Connection | Local JointSpace API v6 |
@@ -190,7 +190,7 @@ applies that style.
 
 ## Standby diagnostics
 
-**Update to 0.1.11 or newer and do not use the experimental standby write actions from versions 0.1.4–0.1.6.** Some experimental tests reportedly lit a static color, while others were associated with unexpected TV restarts. Their reliability and the actual cause of the restarts have not been established.
+**Update to 0.1.12 or newer and do not use the experimental standby write actions from versions 0.1.4–0.1.6.** Some experimental tests reportedly lit a static color, while others were associated with unexpected TV restarts. Their reliability and the actual cause of the restarts have not been established.
 
 The **Inspect Ambilight** action in **Developer tools → Actions** remains available. It is a manual, read-only diagnostic of the paired TV's reported power, mode, configuration, styles, LEDs and relevant menu metadata. It does not issue standby write commands or start background polling. API reports do not reliably establish whether the LEDs or display are physically on.
 
@@ -229,6 +229,26 @@ In **Developer tools → Actions**, choose **Philips Titan OS TV (IMEI): Test TV
 The manual demo sends four scene-like fixed colors at modest brightness, each displayed for five seconds, then restores the original video style if the TV still confirms the expected active state. Completion means the API accepted the commands; check the actual LEDs visually.
 
 The demo refuses to start in standby, stops rather than retrying on a command error or loss of the expected active state, and never sends a TV power command. If it stops early, restore Ambilight using normal controls. Do not use it unattended until verified on your TV. Whether your TV can remain online with the screen manually off depends on its firmware; actual standby operation remains unsupported.
+
+## TV command action
+
+Use `philips_titanos_imei.tv_command` in **Developer tools → Actions** for individually selected commands with editable YAML parameters, without installing updates for different values.
+
+| Command | Parameters |
+| --- | --- |
+| `inspect` | None; full read-only Ambilight report |
+| `read` | `resource: configuration`, `mode`, `power`, `styles`, `leds` or `menu` |
+| `app_color` | `setting: status`, or one of `hue`, `saturation`, `brightness`, `speed` with `value: 0–255`; only the recognized, already-active app style in standby |
+| `ambilight` | `operation: status`, `off` or `on`; optional normal light `effect`, `rgb_color`, `hs_color` or `brightness` with on; writes require confirmed active TV |
+
+For example, select the paired TV in the UI and enter **app_color** as the command:
+
+```yaml
+setting: speed
+value: 60
+```
+
+The read-only `leds` resource reports both aggregate and individual side summaries; they may contain stale or zero values even when the physical LEDs are lit. The action accepts only defined commands and validated parameters. It never forwards arbitrary URLs, HTTP methods, undocumented endpoint paths or request bodies to the TV. This is intentionally not a raw API console; some earlier experimental methods were associated with unexpected restarts.
 
 ## Development
 

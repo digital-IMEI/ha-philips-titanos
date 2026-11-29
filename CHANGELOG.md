@@ -2,6 +2,12 @@
 
 All notable changes to the IMEI fork are documented here.
 
+## [0.1.12] - 2026-11-29
+
+- Add a unified TV command action with editable, validated parameters for the existing read-only diagnostics, app-color scalar test and normal Ambilight light control.
+- Add a per-side LED report using the existing read endpoint, without extra polling.
+- Keep the previously established active/standby checks and refuse arbitrary endpoints or payloads.
+
 ## [0.1.11] - 2026-11-29
 
 - Record physical confirmation of app-controlled multizone colors with the display off on the reported 2026 model.
