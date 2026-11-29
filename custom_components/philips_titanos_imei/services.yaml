@@ -5,3 +5,11 @@ inspect_ambilight:
       selector:
         config_entry:
           integration: philips_titanos_imei
+
+test_tv_simulation:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: philips_titanos_imei

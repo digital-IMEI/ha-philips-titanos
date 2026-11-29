@@ -8,7 +8,7 @@ This maintained fork of [ksooo/ha-philips-titanos](https://github.com/ksooo/ha-p
 
 | | |
 | --- | --- |
-| Current version | **0.1.7** |
+| Current version | **0.1.8** |
 | Home Assistant | 2026.11 or newer |
 | Integration domain | `philips_titanos_imei` |
 | Connection | Local JointSpace API v6 |
@@ -190,11 +190,19 @@ applies that style.
 
 ## Standby diagnostics
 
-**Update to 0.1.7 and do not use the experimental standby write actions from versions 0.1.4–0.1.6.** Some experimental tests reportedly lit a static color, while others were associated with unexpected TV restarts. Their reliability and the actual cause of the restarts have not been established.
+**Update to 0.1.8 or newer and do not use the experimental standby write actions from versions 0.1.4–0.1.6.** Some experimental tests reportedly lit a static color, while others were associated with unexpected TV restarts. Their reliability and the actual cause of the restarts have not been established.
 
 The **Inspect Ambilight** action in **Developer tools → Actions** remains available. It is a manual, read-only diagnostic of the paired TV's reported power, mode, configuration, styles, LEDs and relevant menu metadata. It does not issue standby write commands or start background polling. API reports do not reliably establish whether the LEDs or display are physically on.
 
-The normal Ambilight entity remains unavailable with the TV in standby. No automatic TV simulation is enabled. See [Standby research](STANDBY-RESEARCH.md) for the current status.
+The normal Ambilight entity remains unavailable with the TV in standby. No standby or automatic TV simulation is enabled. See [Standby research](STANDBY-RESEARCH.md) for the current status.
+
+## TV simulation (supervised test)
+
+In **Developer tools → Actions**, choose **Philips Titan OS TV (IMEI): Test TV simulation** (`philips_titanos_imei.test_tv_simulation`) and select the TV. First switch the TV on and enable a working video Ambilight style such as Standard.
+
+The manual demo sends four scene-like fixed colors at modest brightness, each displayed for five seconds, then restores the original video style if the TV still confirms the expected active state. Completion means the API accepted the commands; check the actual LEDs visually.
+
+The demo refuses to start in standby, stops rather than retrying on a command error or loss of the expected active state, and never sends a TV power command. If it stops early, restore Ambilight using normal controls. Do not use it unattended until verified on your TV. Whether your TV can remain online with the screen manually off depends on its firmware; actual standby operation remains unsupported.
 
 ## Development
 

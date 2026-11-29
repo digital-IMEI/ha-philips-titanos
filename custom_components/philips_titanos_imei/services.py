@@ -18,8 +18,10 @@ from homeassistant.helpers import config_validation as cv, service
 from .api import ApiError, TitanOSClient, TitanOSError
 from .const import DOMAIN
 from .coordinator import TitanOSConfigEntry
+from .simulation import async_test_tv_simulation
 
 INSPECT_AMBILIGHT = "inspect_ambilight"
+TEST_TV_SIMULATION = "test_tv_simulation"
 _ENTRY_SCHEMA = probatio.Schema(
     {probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string}
 )
@@ -131,7 +133,8 @@ async def async_inspect_ambilight(client: TitanOSClient) -> ServiceResponse:
 
 @callback
 def async_setup_services(hass: HomeAssistant) -> None:
-    """Register only the read-only diagnostic action."""
+    """Register manually requested diagnostics and the active-TV demo."""
+    running: set[str] = set()
 
     async def inspect_ambilight(call: ServiceCall) -> ServiceResponse:
         entry: TitanOSConfigEntry = service.async_get_config_entry(
@@ -139,10 +142,34 @@ def async_setup_services(hass: HomeAssistant) -> None:
         )
         return await async_inspect_ambilight(entry.runtime_data.client)
 
+    async def test_tv_simulation(call: ServiceCall) -> ServiceResponse:
+        entry: TitanOSConfigEntry = service.async_get_config_entry(
+            hass, DOMAIN, call.data[ATTR_CONFIG_ENTRY_ID]
+        )
+        if entry.entry_id in running:
+            return {
+                "status": "not_started",
+                "reason": "already_running",
+                "colors_sent": 0,
+                "restored": False,
+            }
+        running.add(entry.entry_id)
+        try:
+            return await async_test_tv_simulation(entry)
+        finally:
+            running.discard(entry.entry_id)
+
     hass.services.async_register(
         DOMAIN,
         INSPECT_AMBILIGHT,
         inspect_ambilight,
+        schema=_ENTRY_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        TEST_TV_SIMULATION,
+        test_tv_simulation,
         schema=_ENTRY_SCHEMA,
         supports_response=SupportsResponse.ONLY,
     )

@@ -117,6 +117,16 @@
           "description": "The paired Philips Titan OS TV to inspect."
         }
       }
+    },
+    "test_tv_simulation": {
+      "name": "Test TV simulation",
+      "description": "Supervised 20-second demo with four changing Ambilight colors. Requires an active TV in a known video style. No standby operation or automatic retries.",
+      "fields": {
+        "config_entry_id": {
+          "name": "TV",
+          "description": "The paired Philips Titan OS TV, switched on with a working video Ambilight style."
+        }
+      }
     }
   }
 }

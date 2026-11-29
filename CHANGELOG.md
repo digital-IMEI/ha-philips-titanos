@@ -2,6 +2,14 @@
 
 All notable changes to the IMEI fork are documented here.
 
+## [0.1.8] - 2026-11-29
+
+- Add a supervised TV simulation demo using four scene-like fixed Ambilight colors, five seconds apiece, only through the normal active-TV color path.
+- Require a working video Ambilight style; stop on lost active state, unexpected configuration or rejected commands without retries.
+- Restore the previous video style on successful completion; prevent concurrent demos for the same TV.
+- Do not add experimental standby writes, automatic simulation or TV power commands.
+- Add automated tests, action metadata and documentation.
+
 ## [0.1.7] - 2026-11-29
 
 - Withdraw experimental standby write actions after reports of unexpected TV restarts during tests. Do not run the previous experimental actions.

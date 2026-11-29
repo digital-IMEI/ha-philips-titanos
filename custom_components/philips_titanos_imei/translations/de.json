@@ -117,6 +117,16 @@
           "description": "Der gekoppelte Philips Titan OS Fernseher."
         }
       }
+    },
+    "test_tv_simulation": {
+      "name": "TV-Simulation testen",
+      "description": "Beaufsichtigter 20-Sekunden-Test mit vier wechselnden Ambilight-Farben. Erfordert einen eingeschalteten Fernseher mit bekanntem Videostil. Kein Standby-Betrieb und keine automatischen Wiederholungen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Fernseher",
+          "description": "Der gekoppelte Philips Titan OS Fernseher mit aktivem Ambilight-Videostil."
+        }
+      }
     }
   }
 }

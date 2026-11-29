@@ -9,6 +9,9 @@
   "services": {
     "inspect_ambilight": {
       "service": "mdi:magnify"
+    },
+    "test_tv_simulation": {
+      "service": "mdi:television-ambient-light"
     }
   }
 }
