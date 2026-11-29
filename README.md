@@ -8,7 +8,7 @@ This maintained fork of [ksooo/ha-philips-titanos](https://github.com/ksooo/ha-p
 
 | | |
 | --- | --- |
-| Current version | **0.1.9** |
+| Current version | **0.1.10** |
 | Home Assistant | 2026.11 or newer |
 | Integration domain | `philips_titanos_imei` |
 | Connection | Local JointSpace API v6 |
@@ -190,11 +190,21 @@ applies that style.
 
 ## Standby diagnostics
 
-**Update to 0.1.9 or newer and do not use the experimental standby write actions from versions 0.1.4–0.1.6.** Some experimental tests reportedly lit a static color, while others were associated with unexpected TV restarts. Their reliability and the actual cause of the restarts have not been established.
+**Update to 0.1.10 or newer and do not use the experimental standby write actions from versions 0.1.4–0.1.6.** Some experimental tests reportedly lit a static color, while others were associated with unexpected TV restarts. Their reliability and the actual cause of the restarts have not been established.
 
 The **Inspect Ambilight** action in **Developer tools → Actions** remains available. It is a manual, read-only diagnostic of the paired TV's reported power, mode, configuration, styles, LEDs and relevant menu metadata. It does not issue standby write commands or start background polling. API reports do not reliably establish whether the LEDs or display are physically on.
 
-The normal Ambilight entity remains unavailable with the TV in standby. No standby or automatic TV simulation is enabled. See [Standby research](STANDBY-RESEARCH.md) for the current status.
+The normal Ambilight entity remains unavailable with the TV in standby. There is a separately supervised cache color test below; no automatic standby TV simulation is enabled. See [Standby research](STANDBY-RESEARCH.md) for the current status.
+
+## Supervised standby cache tests
+
+Hardware feedback identified the original 0.1.6 `cache` option as having lit Ambilight in standby. This release includes that limited, manually selected solid-color path only, without the earlier cache read, expert modes or other alternative write methods. Reliable color changes still need hardware validation.
+
+With the TV in standby, open **Developer tools → Actions → Philips Titan OS TV (IMEI): Test standby cache (supervised)** (`philips_titanos_imei.test_standby_cache`). The selector contains 26 options: status, 17 fixed RGB presets at different brightnesses, custom RGB, six short simulation previews and restore. Start with **Status only**, then one fixed color. Confirm the actual LEDs and TV state before selecting another color. The test only changes the mode from internal to manual on initial activation; later selections in the session send only the selected color. The selected color remains until changed or normal mode is restored.
+
+The **Custom RGB** choice accepts three standard 0–255 color values. For a simulation preview, first physically verify two different selected colors without any restart. Then explicitly enable **Two different colors visibly confirmed** and select a preview: mixed scenes, warm cinema, daylight, dark scenes, brightness changes or color changes. Each preview sends only four colors, five seconds apart, through the same established cache path. It stops on a lost standby state, unexpected mode or command failure and does not repeat or restore automatically.
+
+When finished, select **Restore normal mode**. This restores internal processing for a session entered through the test, not a saved LED frame. If the TV stops responding, the mode is unexpected or Home Assistant is restarted, stop testing and use the normal physical TV controls to restore Ambilight. Do not run unattended. API acknowledgement is not proof of physical color.
 
 ## Manual Ambilight tests
 

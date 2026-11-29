@@ -15,6 +15,9 @@
     },
     "test_ambilight": {
       "service": "mdi:palette"
+    },
+    "test_standby_cache": {
+      "service": "mdi:palette"
     }
   }
 }

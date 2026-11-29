@@ -73,8 +73,8 @@ async def test_inspect_partial_api_failure(
 
 
 @pytest.mark.usefixtures("init_integration")
-async def test_no_experimental_standby_write_services(hass: HomeAssistant) -> None:
-    """Do not expose experimental standby write commands."""
+async def test_no_legacy_experimental_standby_write_services(hass: HomeAssistant) -> None:
+    """Do not reintroduce the previous multi-method standby write commands."""
     assert hass.services.has_service(DOMAIN, "inspect_ambilight")
     assert not hass.services.has_service(DOMAIN, "test_standby_color")
     assert not hass.services.has_service(DOMAIN, "test_standby_alternative")

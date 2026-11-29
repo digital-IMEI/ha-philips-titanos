@@ -141,6 +141,36 @@
           "description": "Select one option at a time. Colors use the same standard fixed-color path."
         }
       }
+    },
+    "test_standby_cache": {
+      "name": "Test standby cache (supervised)",
+      "description": "Try a selected color in standby using the observed cache path, or a short supervised demo after confirming two visible colors. No repeat. Restore normal mode when finished.",
+      "fields": {
+        "config_entry_id": {
+          "name": "TV",
+          "description": "The paired television in standby."
+        },
+        "option": {
+          "name": "Test option",
+          "description": "Choose a fixed color, custom RGB, a supervised 20-second demo, or restore normal mode."
+        },
+        "red": {
+          "name": "Red",
+          "description": "Used only for Custom RGB (0–255)."
+        },
+        "green": {
+          "name": "Green",
+          "description": "Used only for Custom RGB (0–255)."
+        },
+        "blue": {
+          "name": "Blue",
+          "description": "Used only for Custom RGB (0–255)."
+        },
+        "confirmed_colors": {
+          "name": "Two different colors visibly confirmed",
+          "description": "Enable for a TV simulation demo only after physically observing two different colors without any TV restart."
+        }
+      }
     }
   }
 }

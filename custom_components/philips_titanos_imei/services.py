@@ -20,10 +20,12 @@ from .const import DOMAIN
 from .coordinator import TitanOSConfigEntry
 from .manual_tests import async_test_ambilight
 from .simulation import async_test_tv_simulation
+from .standby_cache import CacheSessions, async_test_standby_cache
 
 INSPECT_AMBILIGHT = "inspect_ambilight"
 TEST_TV_SIMULATION = "test_tv_simulation"
 TEST_AMBILIGHT = "test_ambilight"
+TEST_STANDBY_CACHE = "test_standby_cache"
 _ENTRY_SCHEMA = probatio.Schema(
     {probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string}
 )
@@ -31,6 +33,16 @@ _TEST_SCHEMA = probatio.Schema(
     {
         probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
         probatio.Required("option"): cv.string,
+    }
+)
+_CACHE_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
+        probatio.Required("option"): cv.string,
+        probatio.Optional("red", default=120): cv.byte,
+        probatio.Optional("green", default=80): cv.byte,
+        probatio.Optional("blue", default=45): cv.byte,
+        probatio.Optional("confirmed_colors", default=False): cv.boolean,
     }
 )
 
@@ -143,6 +155,7 @@ async def async_inspect_ambilight(client: TitanOSClient) -> ServiceResponse:
 def async_setup_services(hass: HomeAssistant) -> None:
     """Register manually requested diagnostics and the active-TV demo."""
     running: set[str] = set()
+    cache_sessions: CacheSessions = {}
 
     async def inspect_ambilight(call: ServiceCall) -> ServiceResponse:
         entry: TitanOSConfigEntry = service.async_get_config_entry(
@@ -179,6 +192,24 @@ def async_setup_services(hass: HomeAssistant) -> None:
         finally:
             running.discard(entry.entry_id)
 
+    async def test_standby_cache(call: ServiceCall) -> ServiceResponse:
+        entry: TitanOSConfigEntry = service.async_get_config_entry(
+            hass, DOMAIN, call.data[ATTR_CONFIG_ENTRY_ID]
+        )
+        if entry.entry_id in running:
+            return {"status": "not_started", "reason": "already_running"}
+        running.add(entry.entry_id)
+        try:
+            return await async_test_standby_cache(
+                entry,
+                call.data["option"],
+                cache_sessions,
+                (call.data["red"], call.data["green"], call.data["blue"]),
+                call.data["confirmed_colors"],
+            )
+        finally:
+            running.discard(entry.entry_id)
+
     hass.services.async_register(
         DOMAIN,
         INSPECT_AMBILIGHT,
@@ -198,5 +229,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
         TEST_AMBILIGHT,
         test_ambilight,
         schema=_TEST_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        TEST_STANDBY_CACHE,
+        test_standby_cache,
+        schema=_CACHE_SCHEMA,
         supports_response=SupportsResponse.ONLY,
     )

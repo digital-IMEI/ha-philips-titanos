@@ -2,6 +2,13 @@
 
 All notable changes to the IMEI fork are documented here.
 
+## [0.1.10] - 2026-11-29
+
+- Add a separate supervised standby cache test using the one path that hardware feedback identified as lighting Ambilight in standby.
+- Offer 17 solid color presets, custom RGB, status, restore and six bounded four-color previews. Reuse manual mode only within a test session; require two accepted color selections plus physical confirmation to start a preview.
+- No cache reads, additional experimental alternatives, background loops, retries or TV power commands.
+- Keep normal Ambilight behavior unchanged and distinguish API acknowledgement from physical color verification.
+
 ## [0.1.9] - 2026-11-29
 
 - Add 23 individually selected manual Ambilight checks through the existing Home Assistant light entity: status, on/off, video and supported audio effects, fixed colors and brightness.

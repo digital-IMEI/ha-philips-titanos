@@ -73,3 +73,101 @@ test_ambilight:
               value: blue_bright
             - label: "Brightness only (existing color)"
               value: brightness_only
+
+test_standby_cache:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: philips_titanos_imei
+    option:
+      required: true
+      default: status
+      selector:
+        select:
+          options:
+            - label: "Status only (read-only)"
+              value: status
+            - label: "Red"
+              value: red
+            - label: "Green"
+              value: green
+            - label: "Blue"
+              value: blue
+            - label: "Yellow"
+              value: yellow
+            - label: "Cyan"
+              value: cyan
+            - label: "Magenta"
+              value: magenta
+            - label: "Orange"
+              value: orange
+            - label: "Violet"
+              value: violet
+            - label: "Warm white"
+              value: warm_white
+            - label: "Neutral white"
+              value: neutral_white
+            - label: "Cool white"
+              value: cool_white
+            - label: "Blue (dim)"
+              value: blue_low
+            - label: "Blue (bright)"
+              value: blue_high
+            - label: "White (dim)"
+              value: white_low
+            - label: "White (bright)"
+              value: white_high
+            - label: "Amber (dim)"
+              value: amber_low
+            - label: "Neutral gray"
+              value: gray
+            - label: "Custom RGB"
+              value: custom_rgb
+            - label: "TV simulation: mixed scenes"
+              value: preview_mixed
+            - label: "TV simulation: warm cinema"
+              value: preview_cinema
+            - label: "TV simulation: daylight"
+              value: preview_daylight
+            - label: "TV simulation: dark scenes"
+              value: preview_night
+            - label: "TV simulation: brightness changes"
+              value: preview_brightness
+            - label: "TV simulation: color changes"
+              value: preview_cycle
+            - label: "Restore normal mode"
+              value: restore
+    red:
+      required: false
+      default: 120
+      selector:
+        number:
+          min: 0
+          max: 255
+          step: 1
+          mode: slider
+    green:
+      required: false
+      default: 80
+      selector:
+        number:
+          min: 0
+          max: 255
+          step: 1
+          mode: slider
+    blue:
+      required: false
+      default: 45
+      selector:
+        number:
+          min: 0
+          max: 255
+          step: 1
+          mode: slider
+    confirmed_colors:
+      required: false
+      default: false
+      selector:
+        boolean:

@@ -141,6 +141,36 @@
           "description": "Wähle jeweils nur eine Option. Farben verwenden dieselbe normale Farbfunktion."
         }
       }
+    },
+    "test_standby_cache": {
+      "name": "Standby-Farbtest (beaufsichtigt)",
+      "description": "Eine einzelne Standby-Farbe oder einen kurzen beaufsichtigten Test nach Bestätigung zweier sichtbarer Farben ausprobieren. Keine Wiederholung.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Fernseher",
+          "description": "Der gekoppelte Fernseher im Standby."
+        },
+        "option": {
+          "name": "Testoption",
+          "description": "Wähle eine feste Farbe, eigene RGB-Werte, einen 20-Sekunden-Test oder den Normalmodus."
+        },
+        "red": {
+          "name": "Rot",
+          "description": "Nur für eigene RGB-Werte (0–255)."
+        },
+        "green": {
+          "name": "Grün",
+          "description": "Nur für eigene RGB-Werte (0–255)."
+        },
+        "blue": {
+          "name": "Blau",
+          "description": "Nur für eigene RGB-Werte (0–255)."
+        },
+        "confirmed_colors": {
+          "name": "Zwei verschiedene Farben sichtbar bestätigt",
+          "description": "Nur für einen TV-Simulationstest aktivieren, nachdem zwei verschiedene Farben ohne Neustart sichtbar waren."
+        }
+      }
     }
   }
 }

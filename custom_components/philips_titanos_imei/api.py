@@ -289,6 +289,18 @@ class TitanOSClient:
         """Read the Ambilight mode endpoint without changing it."""
         return await self._request("GET", "/ambilight/mode")
 
+    async def set_ambilight_cache_color(self, red: int, green: int, blue: int) -> None:
+        """Write one solid RGB color to the standard Ambilight cache."""
+        await self._request(
+            "POST", "/ambilight/cached", {"r": red, "g": green, "b": blue}
+        )
+
+    async def set_ambilight_manual_mode(self, enabled: bool) -> None:
+        """Select manual color control or return to internal processing."""
+        await self._request(
+            "POST", "/ambilight/mode", {"current": "manual" if enabled else "internal"}
+        )
+
     async def get_ambilight_styles(self) -> list[dict[str, Any]]:
         """Return the supported styles with their algorithms."""
         data = await self._request("GET", "/ambilight/supportedstyles")

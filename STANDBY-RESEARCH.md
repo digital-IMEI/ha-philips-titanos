@@ -4,7 +4,7 @@
 
 The Philips 55PUS8001/12 (2026, Titan OS, JointSpace 6.1.0, TPN266E chassis identifier) keeps its network API reachable with Cast offline. The normal Ambilight fix has been confirmed while the TV is on.
 
-Hardware feedback from the experimental release indicated that some standby tests lit a static color, while others were associated with unexpected TV restarts. No reliably controllable standby lighting method or TV Simulation effect has been established. The exact cause of the restarts is unknown. Experimental standby write actions have been withdrawn in version 0.1.7; do not repeat the earlier write tests.
+Hardware feedback from the experimental release indicated that some standby tests lit a static color, while others were associated with unexpected TV restarts. Later hardware feedback identified the 0.1.6 cache option as having illuminated Ambilight in standby without a reported restart. The exact cause of the restarts on other options is unknown. The earlier alternatives remain withdrawn; do not repeat those tests. Version 0.1.10 includes only supervised color tests using that previously observed path. The release includes fixed and custom RGB colors and bounded four-color previews unlocked only with explicit confirmation of two visible colors. Physical color changes have not yet been verified.
 
 The TV can report Ambilight power as On while its current configuration is empty and its processed pixel values are zero. Processed pixels also returned zero while the TV was on. API replies are not a substitute for physical observation.
 
@@ -16,4 +16,4 @@ The TV can report Ambilight power as On while its current configuration is empty
 
 ## Safe diagnostics
 
-The integration exposes only the original manual read-only Inspect Ambilight action. Normal Ambilight control while the TV is on remains unchanged. Remote activation of Lounge Light through the local API is not currently supported by this integration, and TV simulation is not implemented.
+The original manual read-only Inspect Ambilight action and normal active-TV control remain unchanged. The limited cache test is separate from the light entity: it never reads the LED cache, never retries and never schedules background writes. See the README for the supervised procedure. A reliable automatic standby TV simulation has not been established.
