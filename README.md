@@ -8,13 +8,13 @@ This maintained fork of [ksooo/ha-philips-titanos](https://github.com/ksooo/ha-p
 
 | | |
 | --- | --- |
-| Current version | **0.1.6** |
+| Current version | **0.1.7** |
 | Home Assistant | 2026.11 or newer |
 | Integration domain | `philips_titanos_imei` |
 | Connection | Local JointSpace API v6 |
 | Changelog | [Release history](CHANGELOG.md) |
 
-**Ambilight in standby (Lounge Light) is not supported by the normal light entity yet.** Version 0.1.4 adds manual diagnostic actions to investigate standby control without changing normal operation.
+**Ambilight in standby (Lounge Light) is not supported by the normal light entity yet.** Experimental standby write actions are withdrawn in 0.1.7 after a user reported unexpected TV restarts. The confirmed Ambilight on/off fix while the TV is on is unchanged.
 
 Controls Philips TVs running Titan OS over their local JointSpace API, version
 6. It is written for these TVs rather than adapted from the Android TV models
@@ -188,34 +188,13 @@ leaves Ambilight off whatever its menu says. When Home Assistant switched the
 TV on and Ambilight is off while the menu is set to a style, the integration
 applies that style.
 
-## Experimental standby diagnostics
+## Standby diagnostics
 
-The normal Ambilight entity remains unavailable with the TV in standby. The following actions are deliberately manual and never poll the TV in standby:
+**Update to 0.1.7 and do not use the experimental standby write actions from versions 0.1.4–0.1.6.** Some experimental tests reportedly lit a static color, while others were associated with unexpected TV restarts. Their reliability and the actual cause of the restarts have not been established.
 
-1. In **Developer tools → Actions**, choose **Philips Titan OS TV (IMEI): Inspect Ambilight** and select the paired TV. Run it with the TV and Lounge Light off, then again with Lounge Light enabled using the physical remote. Compare the response (power, mode, style, LED summary and Ambilight menu information). No command is sent that changes the TV.
-2. With the screen still off and Lounge Light on, optionally run **Test standby Ambilight color**. This sends a single blue color at the selected brightness (0–255, default 64) via the authenticated Ambilight API, without Wake-on-LAN, a remote power command or a menu write. The action refuses to run when the TV's Cast receiver reports it is on. Firmware behavior is experimental; visually verify that the display remains off, and turn Lounge Light off with the remote afterwards.
+The **Inspect Ambilight** action in **Developer tools → Actions** remains available. It is a manual, read-only diagnostic of the paired TV's reported power, mode, configuration, styles, LEDs and relevant menu metadata. It does not issue standby write commands or start background polling. API reports do not reliably establish whether the LEDs or display are physically on.
 
-3. If the normal color test does not work, run **Test alternative standby Ambilight**. Select one method at a time:
-
-| Method | Test |
-| --- | --- |
-| `cache` | Whole-strip RGB in manual mode |
-| `cache_expert` | RGB input through the expert algorithm |
-| `cache_zones` | Distinct colors for the LED sides reported by the TV |
-| `lounge` | Dedicated Lounge Light color settings (may need the physical remote to start Lounge first) |
-| `power` | Explicit Ambilight power-on command |
-| `power_color` | Ambilight power on, then direct fixed color |
-| `menu_fixed` | Select fixed-color menu mode, then set color |
-| `menu_app` | Select Follow App menu mode, then set color |
-| `menu_app_cache` | Select Follow App and try the manual color cache |
-
-The alternative tests default to 20 seconds and maximum brightness; you can pick 5–60 seconds and a lower intensity. They do not send any TV power-on commands. They attempt to restore the previously reported settings, but these are undocumented on this firmware and may not reflect the physical LEDs. **Run the power/menu tests while you can see the TV and have the remote available, and verify restoration.** Avoid automating these experimental actions.
-
-The extended inspection includes firmware power/screen status, activity, measured/processed LED values, topology, supported Ambilight styles and menu values. The optional **Include RGB cache** switch reads the cache once; it is never polled automatically because some firmware has reported instability.
-
-See [Standby research and test matrix](STANDBY-RESEARCH.md).
-
-These diagnostics do not yet establish that a particular TV supports network control of Lounge Light. No automatic TV simulation is enabled.
+The normal Ambilight entity remains unavailable with the TV in standby. No automatic TV simulation is enabled. See [Standby research](STANDBY-RESEARCH.md) for the current status.
 
 ## Development
 

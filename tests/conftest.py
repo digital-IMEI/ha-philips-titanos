@@ -134,12 +134,6 @@ def mock_client() -> Generator[AsyncMock]:
     client.is_muted.return_value = False
     client.get_channel_db.return_value = CHANNEL_DB
     client.get_channels.return_value = CHANNELS
-    client.get_reported_powerstate.return_value = None
-    client.get_reported_screenstate.return_value = None
-    client.get_ambilight_measured.return_value = {}
-    client.get_ambilight_topology.return_value = None
-    client.get_ambilight_lounge.return_value = None
-    client.get_ambilight_cached.return_value = None
     client.get_ambilight_styles.return_value = AMBILIGHT_STYLES
     client.get_menu_structure.return_value = MENU
     client.get_ambilight_configuration.return_value = None

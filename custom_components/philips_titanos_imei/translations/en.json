@@ -105,15 +105,6 @@
     },
     "unknown_effect": {
       "message": "The TV has no Ambilight style {effect}."
-    },
-    "tv_not_in_standby": {
-      "message": "The TV does not report standby. Switch it off and try again."
-    },
-    "standby_snapshot_unavailable": {
-      "message": "The TV did not return a restorable {method} configuration. No test changes were made."
-    },
-    "standby_test_running": {
-      "message": "A standby Ambilight test is already running."
     }
   },
   "services": {
@@ -124,46 +115,6 @@
         "config_entry_id": {
           "name": "TV",
           "description": "The paired Philips Titan OS TV to inspect."
-        },
-        "include_cache": {
-          "name": "Include RGB cache",
-          "description": "Read the LED cache once. Optional; some firmware has unstable cache endpoints."
-        }
-      }
-    },
-    "test_standby_color": {
-      "name": "Test standby Ambilight color",
-      "description": "Try a blue color at the chosen brightness while the TV is in standby, without a TV power-on command. Experimental.",
-      "fields": {
-        "config_entry_id": {
-          "name": "TV",
-          "description": "The paired Philips Titan OS TV to test."
-        },
-        "brightness": {
-          "name": "Brightness",
-          "description": "Ambilight intensity from 0 to 255 (maximum). Defaults to 64."
-        }
-      }
-    },
-    "test_standby_alternative": {
-      "name": "Test alternative standby Ambilight",
-      "description": "Run a bounded standby Ambilight experiment using one known API path, then attempt to restore the previously reported settings. No TV power-on command. Observe the screen and LEDs.",
-      "fields": {
-        "config_entry_id": {
-          "name": "TV",
-          "description": "The paired Philips Titan OS TV."
-        },
-        "method": {
-          "name": "Method",
-          "description": "cache: manual RGB; cache_expert: expert algorithm; cache_zones: separate LED sides; lounge: dedicated settings; power/power_color: Ambilight power; menu_fixed/menu_app/menu_app_cache: persistent menu selection with restoration."
-        },
-        "brightness": {
-          "name": "Brightness",
-          "description": "Intensity from 0 to 255. Defaults to maximum brightness."
-        },
-        "duration": {
-          "name": "Test duration",
-          "description": "Hold the test for 5–60 seconds before sending restoration commands."
         }
       }
     }

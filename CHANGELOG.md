@@ -2,6 +2,14 @@
 
 All notable changes to the IMEI fork are documented here.
 
+## [0.1.7] - 2026-11-29
+
+- Withdraw experimental standby write actions after reports of unexpected TV restarts during tests. Do not run the previous experimental actions.
+- Restore the original read-only diagnostic probe and remove unstable experimental API helpers.
+- Keep the confirmed normal TV and Ambilight on/off behavior unchanged.
+- Add regression coverage ensuring experimental standby write actions are not registered.
+- Document the remaining standby limitations.
+
 ## [0.1.6] - 2026-11-28
 
 - Extend on-demand diagnostics with firmware power/screen state, LED topology, measured colors, the separate Lounge Light endpoint, relevant menu values, and an optional one-shot RGB cache read.
