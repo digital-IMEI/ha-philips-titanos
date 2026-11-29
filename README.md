@@ -8,7 +8,7 @@ This maintained fork of [ksooo/ha-philips-titanos](https://github.com/ksooo/ha-p
 
 | | |
 | --- | --- |
-| Current version | **0.1.10** |
+| Current version | **0.1.11** |
 | Home Assistant | 2026.11 or newer |
 | Integration domain | `philips_titanos_imei` |
 | Connection | Local JointSpace API v6 |
@@ -190,7 +190,7 @@ applies that style.
 
 ## Standby diagnostics
 
-**Update to 0.1.10 or newer and do not use the experimental standby write actions from versions 0.1.4–0.1.6.** Some experimental tests reportedly lit a static color, while others were associated with unexpected TV restarts. Their reliability and the actual cause of the restarts have not been established.
+**Update to 0.1.11 or newer and do not use the experimental standby write actions from versions 0.1.4–0.1.6.** Some experimental tests reportedly lit a static color, while others were associated with unexpected TV restarts. Their reliability and the actual cause of the restarts have not been established.
 
 The **Inspect Ambilight** action in **Developer tools → Actions** remains available. It is a manual, read-only diagnostic of the paired TV's reported power, mode, configuration, styles, LEDs and relevant menu metadata. It does not issue standby write commands or start background polling. API reports do not reliably establish whether the LEDs or display are physically on.
 
@@ -205,6 +205,14 @@ With the TV in standby, open **Developer tools → Actions → Philips Titan OS 
 The **Custom RGB** choice accepts three standard 0–255 color values. For a simulation preview, first physically verify two different selected colors without any restart. Then explicitly enable **Two different colors visibly confirmed** and select a preview: mixed scenes, warm cinema, daylight, dark scenes, brightness changes or color changes. Each preview sends only four colors, five seconds apart, through the same established cache path. It stops on a lost standby state, unexpected mode or command failure and does not repeat or restore automatically.
 
 When finished, select **Restore normal mode**. This restores internal processing for a session entered through the test, not a saved LED frame. If the TV stops responding, the mode is unexpected or Home Assistant is restarted, stop testing and use the normal physical TV controls to restore Ambilight. Do not run unattended. API acknowledgement is not proof of physical color.
+
+## Supervised active app color test
+
+On a physical 2026 55PUS8001/12, the official Philips Smart TV app successfully controlled the three Ambilight sides with the display off. The read-only configuration then reported an expert automatic-hue style, while the mode and power endpoints did not distinguish the actual light state. The reported automatic-hue setting structure differed from the older fixed-color command.
+
+To test that specific already-active style, open **Developer tools → Actions → Philips Titan OS TV (IMEI): Test active app color** (`philips_titanos_imei.test_app_color`). First activate the colors using the official app while the TV is in standby. Select **Status only**. If `app_style_recognized` is true, choose a single setting (speed, hue, saturation or brightness) and a new value. The test preserves the other three values and submits one setting only. It never enables Ambilight from off or changes the power, menu or mode. No retries, cache writes or automatic sequences are performed. A recognized readback is not physical confirmation, and the format of the official app's actual outgoing command has not been established.
+
+Visually verify the result before any further action. Stop if it fails, the TV restarts, or the state is unexpected. Restore the desired color using the official app. The normal integration remains unchanged; starting a TV simulation from standby is not yet established.
 
 ## Manual Ambilight tests
 

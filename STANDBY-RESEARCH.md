@@ -8,6 +8,8 @@ Hardware feedback from the experimental release indicated that some standby test
 
 The TV can report Ambilight power as On while its current configuration is empty and its processed pixel values are zero. Processed pixels also returned zero while the TV was on. API replies are not a substitute for physical observation.
 
+The official Philips Smart TV app was later demonstrated physically controlling three separate Ambilight zones with the screen off. The app-active readout showed an expert automatic-hue configuration and nonzero reported colors. The off readout also reported nonzero colors, so those values may be stale and cannot establish physical LED power. The expert settings are distinct from the native non-expert lounge configuration. Version 0.1.11 adds a supervised test of one standard scalar field of this already-active configuration; the actual command format used by the app remains unverified. This does not establish activation from off or per-zone writes.
+
 ## Research sources
 
 - [Philips official Titan OS Lounge Light instructions](https://tpvcrmplus.my.site.com/TPVB2B/s/article/How-to-use-the-Ambilight-function-without-turning-on-the-Philips-Linux-based-TV-and-Titan-OS-TV-1711639764874): describes using Lounge Light with the physical remote.

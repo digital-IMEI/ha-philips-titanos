@@ -171,3 +171,36 @@ test_standby_cache:
       default: false
       selector:
         boolean:
+
+test_app_color:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: philips_titanos_imei
+    option:
+      required: true
+      default: status
+      selector:
+        select:
+          options:
+            - label: "Status only (read-only)"
+              value: status
+            - label: "Dynamic effect speed"
+              value: speed
+            - label: "Hue"
+              value: hue
+            - label: "Saturation"
+              value: saturation
+            - label: "Brightness"
+              value: brightness
+    value:
+      required: false
+      default: 60
+      selector:
+        number:
+          min: 0
+          max: 255
+          step: 1
+          mode: slider

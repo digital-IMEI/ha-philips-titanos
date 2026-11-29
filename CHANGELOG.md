@@ -2,6 +2,13 @@
 
 All notable changes to the IMEI fork are documented here.
 
+## [0.1.11] - 2026-11-29
+
+- Record physical confirmation of app-controlled multizone colors with the display off on the reported 2026 model.
+- Add a separate supervised test of a single scalar setting in the already-active, recognized expert automatic-hue configuration.
+- Require confirmed standby and the exact observed configuration; do not activate a new mode, issue power or cache writes, or retry failed requests.
+- Return actual configuration before and after; acknowledge that readback and physical LED behavior may differ.
+
 ## [0.1.10] - 2026-11-29
 
 - Add a separate supervised standby cache test using the one path that hardware feedback identified as lighting Ambilight in standby.

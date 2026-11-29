@@ -382,6 +382,29 @@ class TitanOSClient:
             },
         )
 
+    async def set_ambilight_app_color(
+        self, hue: int, saturation: int, brightness: int, speed: int
+    ) -> None:
+        """Submit one fully specified, app-shaped automatic-hue setting."""
+        await self._request(
+            "POST",
+            "/ambilight/currentconfiguration",
+            {
+                "styleName": "FOLLOW_COLOR",
+                "isExpert": True,
+                "colorSettings": {
+                    "color": {
+                        "hue": hue,
+                        "saturation": saturation,
+                        "brightness": brightness,
+                    },
+                    "colorDelta": {"hue": 0, "saturation": 0, "brightness": 0},
+                    "speed": speed,
+                    "algorithm": "AUTOMATIC_HUE",
+                },
+            },
+        )
+
     async def get_menu_structure(self) -> dict[str, Any]:
         """Return the root node of the settings menu."""
         data = await self._request("GET", "/menuitems/settings/structure")

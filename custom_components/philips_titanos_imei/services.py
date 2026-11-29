@@ -16,6 +16,7 @@ from homeassistant.core import (
 from homeassistant.helpers import config_validation as cv, service
 
 from .api import ApiError, TitanOSClient, TitanOSError
+from .app_color import async_test_app_color
 from .const import DOMAIN
 from .coordinator import TitanOSConfigEntry
 from .manual_tests import async_test_ambilight
@@ -26,6 +27,7 @@ INSPECT_AMBILIGHT = "inspect_ambilight"
 TEST_TV_SIMULATION = "test_tv_simulation"
 TEST_AMBILIGHT = "test_ambilight"
 TEST_STANDBY_CACHE = "test_standby_cache"
+TEST_APP_COLOR = "test_app_color"
 _ENTRY_SCHEMA = probatio.Schema(
     {probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string}
 )
@@ -43,6 +45,14 @@ _CACHE_SCHEMA = probatio.Schema(
         probatio.Optional("green", default=80): cv.byte,
         probatio.Optional("blue", default=45): cv.byte,
         probatio.Optional("confirmed_colors", default=False): cv.boolean,
+    }
+)
+
+_APP_COLOR_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
+        probatio.Required("option"): cv.string,
+        probatio.Optional("value", default=60): cv.byte,
     }
 )
 
@@ -210,6 +220,20 @@ def async_setup_services(hass: HomeAssistant) -> None:
         finally:
             running.discard(entry.entry_id)
 
+    async def test_app_color(call: ServiceCall) -> ServiceResponse:
+        entry: TitanOSConfigEntry = service.async_get_config_entry(
+            hass, DOMAIN, call.data[ATTR_CONFIG_ENTRY_ID]
+        )
+        if entry.entry_id in running:
+            return {"status": "not_started", "reason": "already_running"}
+        running.add(entry.entry_id)
+        try:
+            return await async_test_app_color(
+                entry, call.data["option"], call.data["value"]
+            )
+        finally:
+            running.discard(entry.entry_id)
+
     hass.services.async_register(
         DOMAIN,
         INSPECT_AMBILIGHT,
@@ -236,5 +260,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
         TEST_STANDBY_CACHE,
         test_standby_cache,
         schema=_CACHE_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        TEST_APP_COLOR,
+        test_app_color,
+        schema=_APP_COLOR_SCHEMA,
         supports_response=SupportsResponse.ONLY,
     )

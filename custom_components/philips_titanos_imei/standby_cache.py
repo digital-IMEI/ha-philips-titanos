@@ -71,7 +71,7 @@ PREVIEWS: dict[str, tuple[RGB, ...]] = {
 SCENE_SECONDS = 5
 
 
-async def _confirmed_standby(entry: TitanOSConfigEntry) -> bool:
+async def async_confirmed_standby(entry: TitanOSConfigEntry) -> bool:
     """Require coordinator standby as well as the live Cast check."""
     if entry.state is not ConfigEntryState.LOADED:
         return False
@@ -116,7 +116,7 @@ async def async_test_standby_cache(
 
     client = entry.runtime_data.client
     try:
-        if not await _confirmed_standby(entry):
+        if not await async_confirmed_standby(entry):
             sessions.pop(entry_id, None)
             return {
                 **report,
@@ -140,7 +140,7 @@ async def async_test_standby_cache(
             sessions.pop(entry_id, None)
             if mode == "internal":
                 return {**report, "status": "already_internal", "test_session": False}
-            if mode != "manual" or not await _confirmed_standby(entry):
+            if mode != "manual" or not await async_confirmed_standby(entry):
                 return stopped("state_changed")
             await client.set_ambilight_manual_mode(False)
         elif option in PREVIEWS:
@@ -158,7 +158,7 @@ async def async_test_standby_cache(
                     "reason": "two_visible_colors_required",
                 }
             for color in PREVIEWS[option]:
-                if not await _confirmed_standby(entry):
+                if not await async_confirmed_standby(entry):
                     return stopped("state_changed")
                 current = await client.get_ambilight_mode()
                 if not isinstance(current, dict) or current.get("current") != "manual":
@@ -176,18 +176,18 @@ async def async_test_standby_cache(
                     "reason": "manual_mode_not_started_by_test",
                 }
 
-            if not await _confirmed_standby(entry):
+            if not await async_confirmed_standby(entry):
                 return stopped("state_changed")
             color = rgb if option == "custom_rgb" else COLORS[option]
             await client.set_ambilight_cache_color(*color)
             report["colors_sent"] = 1
             if mode == "internal":
-                if not await _confirmed_standby(entry):
+                if not await async_confirmed_standby(entry):
                     return stopped("state_changed")
                 await client.set_ambilight_manual_mode(True)
                 sessions[entry_id] = set()
 
-        if not await _confirmed_standby(entry):
+        if not await async_confirmed_standby(entry):
             return stopped("state_changed")
         after = await client.get_ambilight_mode()
         report["mode_after"] = after.get("current") if isinstance(after, dict) else None

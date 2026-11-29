@@ -18,6 +18,9 @@
     },
     "test_standby_cache": {
       "service": "mdi:palette"
+    },
+    "test_app_color": {
+      "service": "mdi:palette"
     }
   }
 }

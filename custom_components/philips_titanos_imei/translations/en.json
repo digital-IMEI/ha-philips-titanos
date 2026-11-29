@@ -171,6 +171,24 @@
           "description": "Enable for a TV simulation demo only after physically observing two different colors without any TV restart."
         }
       }
+    },
+    "test_app_color": {
+      "name": "Test active app color",
+      "description": "Supervised one-field test of an already-active Philips app automatic-hue style in standby. Does not activate Ambilight or switch modes.",
+      "fields": {
+        "config_entry_id": {
+          "name": "TV",
+          "description": "Paired TV in standby with app-controlled color already active."
+        },
+        "option": {
+          "name": "Setting",
+          "description": "Observe without writes, or adjust one setting of the recognized active style."
+        },
+        "value": {
+          "name": "Value",
+          "description": "New value (0–255); ignored for Status only."
+        }
+      }
     }
   }
 }

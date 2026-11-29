@@ -171,6 +171,24 @@
           "description": "Nur für einen TV-Simulationstest aktivieren, nachdem zwei verschiedene Farben ohne Neustart sichtbar waren."
         }
       }
+    },
+    "test_app_color": {
+      "name": "Aktive App-Farbe testen",
+      "description": "Beaufsichtigter Test einer einzelnen Einstellung des bereits aktiven automatischen Farbmodus der Philips-App im Standby.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Fernseher",
+          "description": "Gekoppelter Fernseher im Standby mit aktiver App-Farbe."
+        },
+        "option": {
+          "name": "Einstellung",
+          "description": "Status lesen oder eine einzelne Einstellung testen."
+        },
+        "value": {
+          "name": "Wert",
+          "description": "Neuer Wert (0–255), nur für Einstellungen."
+        }
+      }
     }
   }
 }
