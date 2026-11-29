@@ -127,6 +127,20 @@
           "description": "The paired Philips Titan OS TV, switched on with a working video Ambilight style."
         }
       }
+    },
+    "test_ambilight": {
+      "name": "Test Ambilight (manual)",
+      "description": "Try one normal light action and report the state before and after. Writes require an online TV. Status only is read-only.",
+      "fields": {
+        "config_entry_id": {
+          "name": "TV",
+          "description": "Select the paired Philips Titan OS TV."
+        },
+        "option": {
+          "name": "Test option",
+          "description": "Select one option at a time. Colors use the same standard fixed-color path."
+        }
+      }
     }
   }
 }

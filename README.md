@@ -8,7 +8,7 @@ This maintained fork of [ksooo/ha-philips-titanos](https://github.com/ksooo/ha-p
 
 | | |
 | --- | --- |
-| Current version | **0.1.8** |
+| Current version | **0.1.9** |
 | Home Assistant | 2026.11 or newer |
 | Integration domain | `philips_titanos_imei` |
 | Connection | Local JointSpace API v6 |
@@ -190,11 +190,19 @@ applies that style.
 
 ## Standby diagnostics
 
-**Update to 0.1.8 or newer and do not use the experimental standby write actions from versions 0.1.4–0.1.6.** Some experimental tests reportedly lit a static color, while others were associated with unexpected TV restarts. Their reliability and the actual cause of the restarts have not been established.
+**Update to 0.1.9 or newer and do not use the experimental standby write actions from versions 0.1.4–0.1.6.** Some experimental tests reportedly lit a static color, while others were associated with unexpected TV restarts. Their reliability and the actual cause of the restarts have not been established.
 
 The **Inspect Ambilight** action in **Developer tools → Actions** remains available. It is a manual, read-only diagnostic of the paired TV's reported power, mode, configuration, styles, LEDs and relevant menu metadata. It does not issue standby write commands or start background polling. API reports do not reliably establish whether the LEDs or display are physically on.
 
 The normal Ambilight entity remains unavailable with the TV in standby. No standby or automatic TV simulation is enabled. See [Standby research](STANDBY-RESEARCH.md) for the current status.
+
+## Manual Ambilight tests
+
+In **Developer tools → Actions**, choose **Philips Titan OS TV (IMEI): Test Ambilight (manual)** (`philips_titanos_imei.test_ambilight`). Select the TV and one of the 23 options. Start with **Status only**, then **Video: Standard**, then a single color. Observe the LEDs physically. The response contains the HA entity status, Cast connection and the API-reported configuration before and after the action.
+
+The selector covers normal on/off, video and supported audio styles, fixed colors, and different brightness levels. Color presets are variations of the same standard light action, not different experimental API routes. Unsupported effects are skipped. Writes require the normal active-TV state and no automatic sequence or standby write is performed. Restore **Video: Standard** when finished.
+
+To investigate standby, use the official TV menu or physical remote to start Lounge Light and select its dynamic effects; then run **Status only** or **Inspect Ambilight**. The 55PUS8001 [user manual](https://www.documents.philips.com/assets/20260528/4e60ec22aa664519ba99b4580096e597.pdf) also documents Lounge Light autostart and the separate screen-off setting. These are native TV functions, not confirmed API features. The screen-off setting may leave the TV online even though the display is dark.
 
 ## TV simulation (supervised test)
 

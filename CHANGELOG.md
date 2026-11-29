@@ -2,6 +2,13 @@
 
 All notable changes to the IMEI fork are documented here.
 
+## [0.1.9] - 2026-11-29
+
+- Add 23 individually selected manual Ambilight checks through the existing Home Assistant light entity: status, on/off, video and supported audio effects, fixed colors and brightness.
+- Show integration state, Cast availability and reported configuration before and after each action. Refuse unsupported effects and writes when normal active TV availability is not confirmed.
+- Keep the supervised simulation unchanged; do not add experimental standby writes or automatic retries.
+- Document the native Lounge Light and screen-off alternatives.
+
 ## [0.1.8] - 2026-11-29
 
 - Add a supervised TV simulation demo using four scene-like fixed Ambilight colors, five seconds apiece, only through the normal active-TV color path.

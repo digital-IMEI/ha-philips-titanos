@@ -127,6 +127,20 @@
           "description": "Der gekoppelte Philips Titan OS Fernseher mit aktivem Ambilight-Videostil."
         }
       }
+    },
+    "test_ambilight": {
+      "name": "Ambilight testen (manuell)",
+      "description": "Eine normale Lichtaktion mit Status vor und nach dem Test. Schreibzugriffe erfordern einen eingeschalteten Fernseher.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Fernseher",
+          "description": "Wähle den gekoppelten Philips Titan OS Fernseher."
+        },
+        "option": {
+          "name": "Testoption",
+          "description": "Wähle jeweils nur eine Option. Farben verwenden dieselbe normale Farbfunktion."
+        }
+      }
     }
   }
 }

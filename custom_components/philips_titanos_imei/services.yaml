@@ -13,3 +13,63 @@ test_tv_simulation:
       selector:
         config_entry:
           integration: philips_titanos_imei
+
+test_ambilight:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: philips_titanos_imei
+    option:
+      required: true
+      default: observe
+      selector:
+        select:
+          options:
+            - label: "Status only (no changes)"
+              value: observe
+            - label: "Normal Ambilight on"
+              value: normal_on
+            - label: "Normal Ambilight off"
+              value: normal_off
+            - label: "Video: Standard"
+              value: video_standard
+            - label: "Video: Sports"
+              value: video_sports
+            - label: "Video: Cinema"
+              value: video_cinema
+            - label: "Video: Game"
+              value: video_game
+            - label: "Audio: Music"
+              value: audio_music
+            - label: "Audio: Colors"
+              value: audio_colors
+            - label: "Audio: VU meter"
+              value: audio_vu
+            - label: "Audio: Spectrum"
+              value: audio_spectrum
+            - label: "Red"
+              value: red
+            - label: "Green"
+              value: green
+            - label: "Blue"
+              value: blue
+            - label: "Cyan"
+              value: cyan
+            - label: "Purple"
+              value: purple
+            - label: "Amber"
+              value: amber
+            - label: "Warm white"
+              value: warm_white
+            - label: "Neutral white"
+              value: neutral_white
+            - label: "Cool white"
+              value: cool_white
+            - label: "Blue, low intensity"
+              value: blue_dim
+            - label: "Blue, higher intensity"
+              value: blue_bright
+            - label: "Brightness only (existing color)"
+              value: brightness_only

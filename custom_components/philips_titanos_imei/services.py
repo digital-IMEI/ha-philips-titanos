@@ -18,12 +18,20 @@ from homeassistant.helpers import config_validation as cv, service
 from .api import ApiError, TitanOSClient, TitanOSError
 from .const import DOMAIN
 from .coordinator import TitanOSConfigEntry
+from .manual_tests import async_test_ambilight
 from .simulation import async_test_tv_simulation
 
 INSPECT_AMBILIGHT = "inspect_ambilight"
 TEST_TV_SIMULATION = "test_tv_simulation"
+TEST_AMBILIGHT = "test_ambilight"
 _ENTRY_SCHEMA = probatio.Schema(
     {probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string}
+)
+_TEST_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
+        probatio.Required("option"): cv.string,
+    }
 )
 
 
@@ -159,6 +167,18 @@ def async_setup_services(hass: HomeAssistant) -> None:
         finally:
             running.discard(entry.entry_id)
 
+    async def test_ambilight(call: ServiceCall) -> ServiceResponse:
+        entry: TitanOSConfigEntry = service.async_get_config_entry(
+            hass, DOMAIN, call.data[ATTR_CONFIG_ENTRY_ID]
+        )
+        if entry.entry_id in running:
+            return {"status": "not_started", "reason": "already_running"}
+        running.add(entry.entry_id)
+        try:
+            return await async_test_ambilight(hass, entry, call.data["option"])
+        finally:
+            running.discard(entry.entry_id)
+
     hass.services.async_register(
         DOMAIN,
         INSPECT_AMBILIGHT,
@@ -171,5 +191,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
         TEST_TV_SIMULATION,
         test_tv_simulation,
         schema=_ENTRY_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        TEST_AMBILIGHT,
+        test_ambilight,
+        schema=_TEST_SCHEMA,
         supports_response=SupportsResponse.ONLY,
     )

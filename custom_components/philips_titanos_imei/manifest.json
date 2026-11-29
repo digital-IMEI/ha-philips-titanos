@@ -13,7 +13,7 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/digital-IMEI/ha-philips-titanos/issues",
   "requirements": [],
-  "version": "0.1.8",
+  "version": "0.1.9",
   "zeroconf": [
     "_philipstv_s_rpc._tcp.local."
   ]

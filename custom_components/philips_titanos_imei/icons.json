@@ -12,6 +12,9 @@
     },
     "test_tv_simulation": {
       "service": "mdi:television-ambient-light"
+    },
+    "test_ambilight": {
+      "service": "mdi:palette"
     }
   }
 }
