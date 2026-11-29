@@ -10,6 +10,24 @@ The TV can report Ambilight power as On while its current configuration is empty
 
 The official Philips Smart TV app was later demonstrated physically controlling three separate Ambilight zones with the screen off. The app-active readout showed an expert automatic-hue configuration and nonzero reported colors. The off readout also reported nonzero colors, so those values may be stale and cannot establish physical LED power. The expert settings are distinct from the native non-expert lounge configuration. Version 0.1.11 adds a supervised test of one standard scalar field of this already-active configuration; the actual command format used by the app remains unverified. This does not establish activation from off or per-zone writes.
 
+## Hardware observations, 2026-11-29 (integration 0.1.12)
+
+The official Philips Smart TV app physically changes all three Ambilight sides while the television is in standby. The existing read-only `tv_command` LED resource returned the following two distinct sets immediately after app changes:
+
+| Side | Reported pixels | First RGB average | Second RGB average |
+| --- | ---: | --- | --- |
+| Left | 4 | (118, 255, 0) | (255, 0, 129) |
+| Top | 8 | (0, 113, 254) | (255, 254, 1) |
+| Right | 4 | (255, 50, 1) | (56, 254, 0) |
+| Bottom | 0 | None | None |
+| Total | 16 | (93, 133, 127) | (205, 190, 33) |
+
+This confirms that the per-side readback changes along with the official app's observed color changes, and that the reported topology is three-sided. It does **not** establish that an arbitrary color write is supported, nor that nonzero reads mean the LEDs are physically on: readback can retain an earlier color while the TV and Ambilight are off.
+
+The cache test did not establish color control: a requested color produced white light, and the reported mode did not confirm the expected state. The active app-color scalar test likewise produced white and returned to a non-expert FOLLOW_COLOR configuration rather than applying the requested setting. These tests were stopped; do not continue or retry them when they produce an unexpected state. A response object describing the official app's settings is not necessarily a valid outgoing command.
+
+**Next research requirement:** a documented or independently verified supported command for changing the official app's three color zones on this model in standby. No such command has yet been established. Retain the read-only diagnostics and the confirmed normal Ambilight on/off and Standard video mode; avoid further speculative firmware writes.
+
 ## Research sources
 
 - [Philips official Titan OS Lounge Light instructions](https://tpvcrmplus.my.site.com/TPVB2B/s/article/How-to-use-the-Ambilight-function-without-turning-on-the-Philips-Linux-based-TV-and-Titan-OS-TV-1711639764874): describes using Lounge Light with the physical remote.
